@@ -49,6 +49,7 @@ def test_race_shares_are_never_capped():
     assert not set(F.CAPPED_FEATURES) & set(F.RACE_ETHNICITY)
 
 
+@pytest.mark.skipif(not PROCESSED.exists(), reason="processed data is built by notebook 02, not in CI")
 def test_processed_data_has_exactly_the_shared_inputs_uncapped():
     df = pd.read_csv(PROCESSED)
     assert [c for c in df.columns if c not in (F.TRACT, F.TARGET)] == F.FEATURES

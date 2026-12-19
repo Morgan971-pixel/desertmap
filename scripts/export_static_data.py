@@ -23,7 +23,6 @@ from features import FEATURE_LABELS, FEATURES, add_share_columns
 SHARE_KEYS = {"pct_black10": "black", "pct_hisp10": "hisp", "pct_white10": "white",
               "pct_asian10": "asian", "pct_other10": "other"}
 FAIRNESS_JSON = ROOT / "outputs" / "fairness_metrics.json"
-PROCESSED = ROOT / "data" / "processed" / "modeling_data_clean.csv"
 # Probabilities and SHAP values are rounded once, here, to the 3 dp the site shows.
 DISPLAY_DP = 3
 
@@ -130,10 +129,18 @@ def _quartile(rows: list[dict], name: str) -> dict:
     return next(r for r in rows if r["quartile"] == name)
 
 
-def asian_q4_context(min_pct: float, processed=PROCESSED) -> dict:
+def asian_q4_context(min_pct: float, parquet=PARQUET, atlas=ATLAS) -> dict:
     """Urban share and food desert rate among all tracts at or above the audit's top
-    % Asian quartile cutoff, so the site can say what those tracts look like."""
-    d = pd.read_csv(processed, usecols=["pct_asian10", "Urban", "LILATracts_1And10"])
+    % Asian quartile cutoff, so the site can say what those tracts look like.
+    Reads only the raw atlas and the predictions file, both present in CI."""
+    labels = pd.read_parquet(parquet, columns=["CensusTract", "LILATracts_1And10"])
+    a = pd.read_csv(atlas, usecols=["CensusTract", "Urban", "Pop2010", "OHU2010", "TractHUNV",
+                                    "TractSNAP", "TractWhite", "TractBlack", "TractAsian",
+                                    "TractNHOPI", "TractAIAN", "TractOMultir", "TractHispanic"],
+                    na_values=["NULL"])
+    add_share_columns(a)
+    d = labels.merge(a[["CensusTract", "Urban", "pct_asian10"]], on="CensusTract",
+                     how="left", validate="one_to_one")
     top = d[d["pct_asian10"] >= min_pct]
     return {"asian_q4_urban_share": float(top["Urban"].mean()),
             "asian_q4_desert_rate": float(top["LILATracts_1And10"].mean())}
