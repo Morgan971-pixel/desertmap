@@ -58,7 +58,7 @@
 \pagestyle{fancy}
 \fancyhf{}
 \renewcommand{\headrulewidth}{0pt}
-\fancyfoot[L]{\footnotesize\color{muted}DesertMap Model Card \textbullet{} November 2026}
+\fancyfoot[L]{\footnotesize\color{muted}DesertMap Model Card \textbullet{} December 2026}
 \fancyfoot[R]{\footnotesize\color{muted}Page \thepage{} of 2}
 
 \begin{document}
@@ -68,7 +68,7 @@
   colframe=accent, colback=accentwash, left=10pt, right=10pt, top=6pt, bottom=6pt]
 {\headfont\fontsize{21}{24}\selectfont DesertMap Model Card}\par\vspace{2pt}
 {\fontsize{11.5}{14}\selectfont A Random Forest food-desert classifier for \NTracts{} US census tracts, with a four-part fairness audit.}\par\vspace{4pt}
-{\small\raggedright\color{muted}\textbf{Version} November 2026 \quad\textbullet\quad \textbf{Author} Morgan Anunda\\ \href{https://github.com/Morgan971-pixel/desertmap}{github.com/Morgan971-pixel/desertmap} \quad\textbullet\quad \href{https://desertmap.vercel.app}{desertmap.vercel.app}\par}
+{\small\raggedright\color{muted}\textbf{Version} December 2026 \quad\textbullet\quad \textbf{Author} Morgan Anunda\\ \href{https://github.com/Morgan971-pixel/desertmap}{github.com/Morgan971-pixel/desertmap} \quad\textbullet\quad \href{https://desertmap.vercel.app}{desertmap.vercel.app}\par}
 \end{tcolorbox}
 
 \vspace{1pt}
@@ -89,9 +89,9 @@ The model flags tracts in formerly redlined neighborhoods (HOLC grades C and D) 
 % ==== model details
 \section*{Model details}
 \begin{itemize}
-  \item \lbl{Model} scikit-learn Random Forest tuned by 3-fold grid search on F1: 200 trees, max depth 20, min split 5, class-balanced weights. Baseline: logistic regression.
+  \item \lbl{Model} scikit-learn Random Forest tuned by 3-fold grid search on F1: 100 trees, max depth 20, min split 5, class-balanced weights. Baseline: logistic regression.
   \item \lbl{Task} Binary classification of \texttt{LILATracts\_1And10}, the USDA flag for a tract that is low income and low access (a large share of residents more than 1 mile from a supermarket if urban, 10 miles if rural).
-  \item \lbl{Inputs (9)} Median family income; poverty rate; \% Black, \% Hispanic and \% White population; \% households with no vehicle; \% SNAP households; total population (2010); urban flag. No HOLC grades, ZIP codes or place names.
+  \item \lbl{Inputs (11)} Median family income; poverty rate; \% White, \% Black, \% Asian and \% all other races (the four USDA race groups, summing to 100\%); \% Hispanic; \% households with no vehicle; \% SNAP households; total population (2010); urban flag. No HOLC grades, ZIP codes or place names.
   \item \lbl{Explanations} SHAP (TreeExplainer) scores how far each feature pushed each tract's prediction.
 \end{itemize}
 
@@ -112,7 +112,7 @@ Research and teaching: a worked example of how a model trained on current data c
 \begin{itemize}
   \item \lbl{Source} USDA ERS Food Access Research Atlas 2019, all \NTracts{} tracts on 2010 census geography. \FoodDesertShare{} are food deserts.
   \item \lbl{Split} 80/20, stratified on the label, seed 42: 58,024 training and 14,507 test tracts.
-  \item \lbl{Preparation} Shares derived from tract counts; continuous features capped at the 1.5\,\texttimes\,IQR fences.
+  \item \lbl{Preparation} Shares derived from tract counts. Income, poverty and the other continuous features are capped at the 1.5\,\texttimes\,IQR fences; race and ethnicity shares are left uncapped (see Corrections).
   \item \lbl{Audit only} HOLC crosswalk from Mapping Inequality v3 (Nelson et al., 2023), joined to 2010 tracts: \HolcN{} tracts graded A to D. We used it only to group finished predictions.
 \end{itemize}
 
@@ -131,7 +131,7 @@ Logistic regression & \LrFOneCell & \LrPrecCell & \LrRecCell & \LrAucCell \\
 \bottomrule
 \end{tabular}\par}
 \vspace{3pt}
-{\footnotesize\color{muted}Bold teal marks the better model on each metric. Test-set metrics from the November 2026 re-run (scikit-learn 1.9).}
+{\footnotesize\color{muted}Bold teal marks the better model on each metric. Test-set metrics from the December 2026 re-run (scikit-learn 1.9).}
 
 The forest leads on F1, precision and ROC-AUC. The baseline finds more true food deserts (recall \LrRec) but raises far more false alarms (precision \LrPrec).
 
@@ -139,16 +139,16 @@ The forest leads on F1, precision and ROC-AUC. The baseline finds more true food
 \section*{Fairness audit}
 Four checks, each built to test a different route by which race could enter the predictions.
 \begin{enumerate}
-  \item \lbl{F1 ablation} Refitting without the three race shares drops F1 from \FairFOne{} to \FairFOneNoRace{} (\FairDeltaPts{} points). Race shares carry signal that income and poverty do not replace.
-  \item \lbl{Quartile FPR} Across quartiles of \% Black, the top quartile's false positive rate is \textbf{\FprDisparity\texttimes{}} the bottom one's.
-  \item \lbl{Counterfactual probe} Setting all three race shares to their held-out median, all else fixed, flips \textbf{\FlipRate} of held-out food-desert predictions to ``not a food desert''.
+  \item \lbl{F1 ablation} Refitting without the five race and ethnicity shares drops F1 from \FairFOne{} to \FairFOneNoRace{} (\FairDeltaPts{} points). Race shares carry signal that income and poverty do not replace.
+  \item \lbl{Quartile FPR} Across quartiles of \% Black, the top quartile's false positive rate is \textbf{\FprDisparity\texttimes{}} the bottom one's. Across quartiles of \% Asian the error reverses: the top quartile's recall is \textbf{\AsianRecallQFour} against \AsianRecallQOne, so the model misses most real food deserts there.
+  \item \lbl{Counterfactual probe} Setting all five shares to their held-out median, all else fixed, flips \textbf{\FlipRate} of held-out food-desert predictions to ``not a food desert''.
   \item \lbl{HOLC overlay} C- and D-graded tracts are predicted food deserts at \textbf{\HolcRatio\texttimes{}} the A+B rate. This is a ratio of rates (\CdRate{} over \AbRate); the rate climbs with every grade from A to D. Held-out tracts alone give \HolcRatioTest\texttimes; true labels give \HolcLabelRatio\texttimes.
 \end{enumerate}
-{\footnotesize\color{muted} All four checks use the tuned model above. Checks 1 and 3 remove or reset \% Black, \% Hispanic and \% White together, since the shares sum to nearly 100\% and any one reveals the others. Checks 1 to 3 use the held-out test set; check 4 covers all \NTracts{} tracts, training tracts included.}
+{\footnotesize\color{muted} All four checks use the tuned model above. Checks 1 and 3 remove or reset all five shares together, since the four race shares sum to exactly 100\% and any one can be rebuilt from the others. Checks 1 to 3 use the held-out test set; check 4 covers all \NTracts{} tracts, training tracts included.}
 
 % ==== subgroups
 \section*{Subgroups examined}
-We broke results out by \% Black quartile, \% Hispanic quartile and HOLC grade. The Hispanic pattern differs from the Black one: false positives barely change across quartiles (11\% to 13\%), and the most Hispanic quartile has the lowest recall, so there the model tends to miss real food deserts (test set). The audit has no urban versus rural or regional breakdown yet, and rural tracts are where the Atlas data is thinnest.
+We broke results out by \% Black, \% Hispanic and \% Asian quartile and by HOLC grade. Heavily Black tracts get too many false alarms; the Hispanic pattern is flat. In the most Asian quartile (\AsianQFourMin{} or more) the model catches \AsianRecallQFour{} of real food deserts against \AsianRecallQOne, with few false alarms (\AsianFprQFour{} against \AsianFprQOne). Those tracts are \AsianQFourUrban{} urban and only \AsianQFourDesert{} are food deserts, so the model has seen few like them; the cause is unproven. There is no rural or regional breakdown yet.
 
 \begin{center}
 \includegraphics[width=\linewidth]{fig_holc.pdf}
@@ -161,9 +161,9 @@ We broke results out by \% Black quartile, \% Hispanic quartile and HOLC grade. 
 \includegraphics[width=\linewidth]{fig_shap.pdf}
 \captionof{figure}{Each feature's share of summed absolute SHAP values, counted over every tract's top three drivers (\NMapped{} mapped tracts).}
 \end{center}
-A longer bar means the feature moved more predictions further; the chart shows size of influence and leaves out direction. Income and poverty dominate (\ShapIncomeShare{} and \ShapPovertyShare). The three race shares add up to \ShapRaceShare, with \% Hispanic in sixth place. Rank understates effect: the counterfactual probe still flips one in six positive predictions.
+A longer bar means the feature moved more predictions further; the chart shows size of influence and leaves out direction. Income and poverty dominate (\ShapIncomeShare{} and \ShapPovertyShare). The five race and ethnicity shares add up to \ShapRaceShare, led by \% Asian in fifth place. Rank understates effect: the counterfactual probe still flips one in five positive predictions.
 
-SHAP values exist for every tract, and the website shows each tract's three strongest drivers so a reviewer can check any single prediction. Values come from path-dependent TreeSHAP and add up to each tract's predicted probability.
+The website shows each tract's three strongest drivers, from path-dependent TreeSHAP, so a reviewer can check any single prediction.
 
 \columnbreak
 % ==== limitations
@@ -172,8 +172,8 @@ SHAP values exist for every tract, and the website shows each tract's three stro
 {\headfont\fontsize{10.5}{12}\selectfont\color{risk}LIMITATIONS AND RISKS}\par\vspace{2pt}
 \begin{itemize}
   \item \lbl{Observational} The audit shows association. It cannot say that redlining caused today's food deserts, or that race causes the model's errors.
-  \item \lbl{Race as input} \% Black, \% Hispanic and \% White are model inputs. We kept them so the audit could measure their effect; any deployment must justify that choice or drop them (removing all three cost \FairDeltaPts{} F1 points).
-  \item \lbl{Capped features} IQR capping means model inputs differ from raw census shares in extreme tracts.
+  \item \lbl{Race as input} All five race and ethnicity shares are model inputs. We kept them so the audit could measure their effect; any deployment must justify that choice or drop them (removing all five cost \FairDeltaPts{} F1 points).
+  \item \lbl{Corrections} The November version capped race shares and omitted \% Asian and other groups. This version fixes both; the HOLC ratio moved from 1.53 to \HolcRatio.
   \item \lbl{Dated geography} 2019 data on 2010 tract boundaries. The HOLC overlay covers only surveyed cities, mostly older Northern and Midwestern ones.
   \item \lbl{Imbalance} About \ImbalanceRatio{} negatives per food desert. At precision \RfPrec, most flagged tracts are false alarms.
   \item \lbl{Proxy label} The USDA flag measures supermarket distance and income. It misses corner stores, markets, and time or transport barriers.
@@ -182,15 +182,11 @@ SHAP values exist for every tract, and the website shows each tract's three stro
 
 % ==== ethics
 \section*{Ethical considerations}
-Food-access labels steer grants and store siting. A biased model could send resources away from, or stigmatize, the neighborhoods redlining already harmed, so we publish the disparity with the model. Before any real use we recommend store-level distance data, per-quartile thresholds that narrow the false positive rate gap (equalized odds or threshold adjustment), uncertainty reported with every prediction, and ongoing monitoring of false positive rates by quartile.
+Food-access labels steer grants and store siting. A biased model could send resources away from, or stigmatize, the neighborhoods redlining already harmed, so we publish the disparity with the model. Before any real use we recommend store-level distance data, per-quartile thresholds that narrow both error gaps (equalized odds or threshold adjustment), uncertainty reported with every prediction, and ongoing monitoring of error rates by quartile.
 
 % ==== reproduce
 \section*{Reproduce}
-{\raggedright Code, data pipeline and notebooks live at \href{https://github.com/Morgan971-pixel/desertmap}{github.com/\allowbreak Morgan971-pixel/\allowbreak desertmap}. Run \texttt{uv sync}, then notebooks 01 to 06 in order, then:\par}
-\vspace{1pt}
-{\footnotesize\ttfamily uv run python scripts/export\_static\_data.py\\
-uv run python docs/model\_card/make\_assets.py\\
-tectonic docs/model\_card/model\_card.tex}\par
+{\raggedright Code, data pipeline and notebooks live at \href{https://github.com/Morgan971-pixel/desertmap}{github.com/\allowbreak Morgan971-pixel/\allowbreak desertmap}. Run \texttt{uv sync}, then \texttt{scripts/refresh.sh}, which reruns every notebook, the site export, the tests and this card.\par}
 \vspace{2pt}
 {\footnotesize\color{muted}Format follows Mitchell et al., ``Model Cards for Model Reporting'' (FAT* 2019).}
 
