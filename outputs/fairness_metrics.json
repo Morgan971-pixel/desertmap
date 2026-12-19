@@ -1,29 +1,70 @@
 {
-  "full_model_f1": 0.5327264846120503,
-  "full_model_roc_auc": 0.8850028146572446,
-  "race_removed_f1": 0.48589695374200825,
-  "f1_delta": 0.046829530870042047,
-  "holc_cd_pred_rate": 0.20337559828700982,
-  "holc_ab_pred_rate": 0.13297872340425532,
-  "holc_rate_ratio": 1.5293844991183139,
-  "holc_odds_ratio": 1.5293844991183139,
-  "holc_cd_pred_rate_test": 0.21218487394957983,
-  "holc_ab_pred_rate_test": 0.16373626373626374,
-  "holc_rate_ratio_test": 1.2958941966048163,
+  "full_model_f1": 0.5417032484635645,
+  "full_model_roc_auc": 0.8897795236194741,
+  "race_removed_f1": 0.48796992481203005,
+  "f1_delta": 0.05373332365153449,
+  "holc_cd_pred_rate": 0.19590225879586867,
+  "holc_ab_pred_rate": 0.12898936170212766,
+  "holc_rate_ratio": 1.5187474083968375,
+  "holc_odds_ratio": 1.5187474083968375,
+  "holc_cd_pred_rate_test": 0.20714285714285716,
+  "holc_ab_pred_rate_test": 0.15604395604395604,
+  "holc_rate_ratio_test": 1.3274647887323945,
   "holc_label_cd_rate": 0.11084054076748677,
   "holc_label_ab_rate": 0.06094858156028369,
   "holc_label_rate_ratio": 1.8185909816105466,
-  "fpr_q1": 0.06853967273849954,
-  "fpr_q4": 0.23752635277582573,
-  "fpr_disparity_q4_q1": 3.4655308857698177,
-  "counterfactual_flip_rate": 0.16406533575317606,
-  "counterfactual_flipped": 452,
-  "counterfactual_n_predicted": 2755,
+  "fpr_q1": 0.06761346094473603,
+  "fpr_q4": 0.23436401967673928,
+  "fpr_disparity_q4_q1": 3.4662331494655643,
+  "counterfactual_flip_rate": 0.21468298109010012,
+  "counterfactual_flipped": 579,
+  "counterfactual_n_predicted": 2697,
   "race_features": [
-    "pct_nhblack10",
-    "pct_hisp10",
-    "pct_nhwhite10"
+    "pct_white10",
+    "pct_black10",
+    "pct_asian10",
+    "pct_other10",
+    "pct_hisp10"
   ],
-  "race_removed_f1_black_hisp": 0.4950533462657614,
-  "counterfactual_flip_rate_black_hisp": 0.21960072595281308
+  "fpr_disparity_q4_q1_hisp": 1.0953191489361702,
+  "fpr_q1_asian": 0.18100172711571674,
+  "fpr_q4_asian": 0.030796048808832074,
+  "fpr_disparity_q4_q1_asian": 0.1701422925602459,
+  "asian_q4_min_pct": 4.295320433648964,
+  "asian_quartiles": [
+    {
+      "quartile": "Q1",
+      "n": 3627,
+      "precision": 0.49808429118773945,
+      "recall": 0.7103825136612022,
+      "f1": 0.5855855855855856,
+      "false_positive_rate": 0.18100172711571674
+    },
+    {
+      "quartile": "Q2",
+      "n": 3627,
+      "precision": 0.4667381974248927,
+      "recall": 0.7435897435897436,
+      "f1": 0.5735003295978905,
+      "false_positive_rate": 0.163379355687048
+    },
+    {
+      "quartile": "Q3",
+      "n": 3626,
+      "precision": 0.39019963702359345,
+      "recall": 0.6022408963585434,
+      "f1": 0.473568281938326,
+      "false_positive_rate": 0.10278372591006424
+    },
+    {
+      "quartile": "Q4",
+      "n": 3627,
+      "precision": 0.3764705882352941,
+      "recall": 0.34594594594594597,
+      "f1": 0.36056338028169016,
+      "false_positive_rate": 0.030796048808832074
+    }
+  ],
+  "race_removed_f1_black_hisp": 0.5353272648461205,
+  "counterfactual_flip_rate_black_hisp": 0.19095291064145348
 }
