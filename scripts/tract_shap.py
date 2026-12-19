@@ -33,13 +33,7 @@ PARAMS = ROOT / "outputs" / "rf_best_params.json"
 PARQUET = ROOT / "outputs" / "tract_predictions_shap.parquet"
 META = ROOT / "outputs" / "tract_shap_meta.json"
 
-FEATURES = [
-    "MedianFamilyIncome", "PovertyRate", "pct_nhblack10", "pct_hisp10",
-    "pct_nhwhite10", "pct_hunv10", "pct_snap16", "Pop2010", "Urban",
-]
-TARGET = "LILATracts_1And10"
-TRACT = "CensusTract"
-RANDOM_STATE = 42
+from features import FEATURES, RACE_ETHNICITY, RANDOM_STATE, TARGET, TRACT
 
 
 def positive_class(values) -> np.ndarray:
@@ -116,16 +110,13 @@ def main() -> None:
         "prediction_probability": proba,
         **{f"top{k + 1}_feature": names[top[:, k]] for k in range(3)},
         **{f"top{k + 1}_shap": top_vals[:, k] for k in range(3)},
-        "pct_nhblack10": df["pct_nhblack10"],
-        "pct_hisp10": df["pct_hisp10"],
-        "pct_nhwhite10": df["pct_nhwhite10"],
+        **{col: df[col] for col in RACE_ETHNICITY},
         TARGET: y,
     })
     # Same column order as the parquet notebook 04 used to write.
     out = out[[TRACT, "predicted_label", "prediction_probability",
                "top1_feature", "top1_shap", "top2_feature", "top2_shap",
-               "top3_feature", "top3_shap", "pct_nhblack10", "pct_hisp10",
-               "pct_nhwhite10", TARGET]]
+               "top3_feature", "top3_shap", *RACE_ETHNICITY, TARGET]]
     out.to_parquet(PARQUET, index=False)
 
     meta = {
