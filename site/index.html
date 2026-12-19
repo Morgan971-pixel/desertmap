@@ -276,6 +276,7 @@
             <h3 class="card-label red">Without auditing</h3>
             <ul>
               <li>The <span data-bind="fairness.fpr_disparity_q4_q1">…</span>x false positive gap stays invisible</li>
+              <li>Missed food deserts in heavily Asian tracts stay hidden</li>
               <li>Nobody sees the HOLC pattern</li>
               <li>Racial composition steers predictions unnoticed</li>
               <li>Deployment turns historical discrimination into policy</li>
@@ -285,6 +286,7 @@
             <h3 class="card-label green">With auditing</h3>
             <ul>
               <li>The <span data-bind="fairness.fpr_disparity_q4_q1">…</span>x false positive gap is found and documented</li>
+              <li>Missed food deserts surface: in the most Asian tracts the model catches only <span data-bind="fairness.recall_q4_asian">…</span> of them</li>
               <li>C and D tracts are <span data-bind="holc.ratio">…</span>x more likely to be flagged than A and B tracts</li>
               <li>SHAP explains every single prediction</li>
               <li>Mitigations identified: equalized-odds calibration, adversarial debiasing</li>
