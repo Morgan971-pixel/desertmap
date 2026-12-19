@@ -24,7 +24,7 @@ def test_load_tracts_keeps_almost_all_rows_and_has_coords(tracts):
 def test_payload_is_columnar_and_aligned(tracts):
     p = ex.tracts_payload(tracts)
     cols = ["id", "lat", "lon", "p", "pred", "actual",
-            "f1", "s1", "f2", "s2", "f3", "s3", "black", "hisp", "white"]
+            "f1", "s1", "f2", "s2", "f3", "s3", "black", "hisp", "white", "asian", "other"]
     assert p["n"] == len(tracts)
     for c in cols:
         assert len(p[c]) == p["n"], c
@@ -52,16 +52,17 @@ def test_probabilities_and_shap_rounded_once_to_display_precision(tracts):
 
 def test_race_shares_are_uncapped(tracts):
     p = ex.tracts_payload(tracts)
-    assert max(v for v in p["black"] if v is not None) > 90   # capped model input maxes at 35.4
-    assert max(v for v in p["black"] if v is not None) <= 100
+    for key in ("black", "white", "asian", "other", "hisp"):
+        vals = [v for v in p[key] if v is not None]
+        assert max(vals) > 70, key
+        assert max(vals) <= 100, key
 
 
-def test_race_shares_align_with_model_inputs_where_uncapped(tracts):
-    # pct_nhblack10 = TractBlack / pop * 100, then IQR-capped; below the cap the two must agree.
-    below = tracts[tracts["pct_nhblack10"] < tracts["pct_nhblack10"].max()]
-    close = ((below["share_black"] - below["pct_nhblack10"]).abs() <= 0.5).mean()
-    assert len(below) > 50_000
-    assert close >= 0.99
+def test_race_shares_match_the_model_inputs(tracts):
+    # The model inputs are no longer capped, so the site shares and the inputs agree.
+    for col, key in ex.SHARE_KEYS.items():
+        close = ((tracts[f"share_{key}"] - tracts[col]).abs() <= 0.05).mean()
+        assert close >= 0.999, col
 
 
 def test_missing_atlas_raises(tmp_path):
@@ -88,6 +89,17 @@ def test_summary_fpr_disparity_comes_from_notebook(tracts):
     assert f["fpr_q1"] == FAIR["fpr_q1"]
     assert f["fpr_q4"] == FAIR["fpr_q4"]
     assert math.isclose(f["fpr_q4"] / f["fpr_q1"], f["fpr_disparity_q4_q1"], rel_tol=1e-9)
+
+
+def test_summary_asian_card_comes_from_notebook(tracts):
+    f = ex.build_summary(tracts)["fairness"]
+    q = {r["quartile"]: r for r in FAIR["asian_quartiles"]}
+    assert f["recall_q1_asian"] == q["Q1"]["recall"]
+    assert f["recall_q4_asian"] == q["Q4"]["recall"]
+    assert f["fpr_disparity_q4_q1_asian"] == FAIR["fpr_disparity_q4_q1_asian"]
+    assert f["asian_q4_min_pct"] == FAIR["asian_q4_min_pct"]
+    assert f["fpr_q4_asian"] / f["fpr_q1_asian"] == FAIR["fpr_disparity_q4_q1_asian"]
+    assert 0 < f["asian_q4_desert_rate"] < 1 and 0 < f["asian_q4_urban_share"] <= 1
 
 
 def test_global_shap_sorted_descending_with_labels(tracts):

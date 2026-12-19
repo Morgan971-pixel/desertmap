@@ -639,6 +639,7 @@ output#min-prob-readout {
 
 .bcard-orange { color: var(--orange); }
 .bcard-red { color: var(--red); }
+.bcard-blue { color: var(--blue); }
 
 .bcard-desc {
   font-size: .88rem;
@@ -759,6 +760,7 @@ code {
 .d2 { transition-delay: .18s; }
 .d3 { transition-delay: .28s; }
 .d4 { transition-delay: .38s; }
+.d5 { transition-delay: .48s; }
 
 .counter {
   display: inline-block;
@@ -769,6 +771,7 @@ code {
 /* Wider viewports */
 @media (min-width: 600px) {
   .bias-grid { grid-template-columns: repeat(2, 1fr); }
+  .bias-grid > .bcard:last-child:nth-child(odd) { grid-column: 1 / -1; }
 }
 
 @media (min-width: 768px) {
@@ -786,7 +789,10 @@ code {
 
 @media (min-width: 1024px) {
   .container { padding-inline: 2rem; }
-  .bias-grid { grid-template-columns: repeat(4, 1fr); }
+  .bias-grid { grid-template-columns: repeat(6, 1fr); }
+  .bias-grid > .bcard { grid-column: span 2; }
+  .bias-grid > .bcard:nth-child(n+4),
+  .bias-grid > .bcard:last-child:nth-child(odd) { grid-column: span 3; }
   .bcard-num { font-size: 3rem; }
 }
 
