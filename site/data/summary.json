@@ -4,10 +4,10 @@
   "food_desert_share": 0.12812452606471716,
   "holc": {
     "rates": {
-      "A": 0.08795900939368062,
-      "B": 0.14875785692906315,
-      "C": 0.19440293438391523,
-      "D": 0.21789797713280562
+      "A": 0.07856532877882152,
+      "B": 0.14666267584555523,
+      "C": 0.1857084635239777,
+      "D": 0.21240105540897097
     },
     "counts": {
       "A": 1171,
@@ -15,10 +15,10 @@
       "C": 7361,
       "D": 4548
     },
-    "cd_rate": 0.20337559828700982,
-    "ab_rate": 0.13297872340425532,
-    "ratio": 1.5293844991183139,
-    "ratio_test": 1.2958941966048163,
+    "cd_rate": 0.19590225879586867,
+    "ab_rate": 0.12898936170212766,
+    "ratio": 1.5187474083968375,
+    "ratio_test": 1.3274647887323945,
     "label_cd_rate": 0.11084054076748677,
     "label_ab_rate": 0.06094858156028369,
     "label_ratio": 1.8185909816105466
@@ -27,70 +27,88 @@
     {
       "feature": "MedianFamilyIncome",
       "label": "Median Family Income",
-      "total": 11970.83187887976
+      "total": 10844.674160124883
     },
     {
       "feature": "PovertyRate",
       "label": "Poverty Rate",
-      "total": 7653.469762959959
+      "total": 6461.879776338666
     },
     {
       "feature": "Urban",
       "label": "Urban Tract (yes/no)",
-      "total": 2201.088246537373
+      "total": 2202.819041480036
     },
     {
       "feature": "pct_snap16",
       "label": "% SNAP-Enrolled Households",
-      "total": 1804.2444992561707
+      "total": 2033.42330983968
+    },
+    {
+      "feature": "pct_asian10",
+      "label": "% Asian Population",
+      "total": 1615.0281165622812
     },
     {
       "feature": "pct_hunv10",
       "label": "% Households, No Vehicle",
-      "total": 1789.3430347139388
+      "total": 1357.8127234538063
     },
     {
       "feature": "pct_hisp10",
       "label": "% Hispanic Population",
-      "total": 1190.9646571222324
+      "total": 656.9137299422472
     },
     {
-      "feature": "pct_nhwhite10",
-      "label": "% White Population",
-      "total": 632.8382983683173
-    },
-    {
-      "feature": "pct_nhblack10",
-      "label": "% Black Population",
-      "total": 502.2824670764066
+      "feature": "pct_other10",
+      "label": "% All Other Races",
+      "total": 430.6898645950445
     },
     {
       "feature": "Pop2010",
       "label": "Total Population (2010)",
-      "total": 381.76067867406834
+      "total": 279.5183845982266
+    },
+    {
+      "feature": "pct_white10",
+      "label": "% White Population",
+      "total": 188.30331814088908
+    },
+    {
+      "feature": "pct_black10",
+      "label": "% Black Population",
+      "total": 136.1135220783179
     }
   ],
   "metrics": {
     "random_forest": {
-      "f1": 0.5327264846120503,
-      "precision": 0.44609800362976404,
-      "recall": 0.6611081226465841,
-      "roc_auc": 0.8850028146572446
+      "f1": 0.5417032484635645,
+      "precision": 0.4575454208379681,
+      "recall": 0.6637977407208177,
+      "roc_auc": 0.8897795236194741
     },
     "logistic_regression": {
-      "f1": 0.4383844339622642,
-      "precision": 0.3019289340101523,
-      "recall": 0.7998924152770307,
-      "roc_auc": 0.838147086213062
+      "f1": 0.4430696715274709,
+      "precision": 0.3050709939148073,
+      "recall": 0.8090371167294245,
+      "roc_auc": 0.8423127619230377
     }
   },
   "fairness": {
-    "f1_full": 0.5327264846120503,
-    "f1_race_removed": 0.48589695374200825,
-    "f1_delta_pts": 4.682953087004204,
-    "counterfactual_flip_rate": 0.16406533575317606,
-    "fpr_q1": 0.06853967273849954,
-    "fpr_q4": 0.23752635277582573,
-    "fpr_disparity_q4_q1": 3.4655308857698177
+    "f1_full": 0.5417032484635645,
+    "f1_race_removed": 0.48796992481203005,
+    "f1_delta_pts": 5.373332365153449,
+    "counterfactual_flip_rate": 0.21468298109010012,
+    "fpr_q1": 0.06761346094473603,
+    "fpr_q4": 0.23436401967673928,
+    "fpr_disparity_q4_q1": 3.4662331494655643,
+    "fpr_disparity_q4_q1_asian": 0.1701422925602459,
+    "fpr_q1_asian": 0.18100172711571674,
+    "fpr_q4_asian": 0.030796048808832074,
+    "recall_q1_asian": 0.7103825136612022,
+    "recall_q4_asian": 0.34594594594594597,
+    "asian_q4_min_pct": 4.295320433648964,
+    "asian_q4_urban_share": 0.9724831108914154,
+    "asian_q4_desert_rate": 0.05250727742077223
   }
 }

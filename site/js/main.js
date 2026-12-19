@@ -11,7 +11,7 @@ const CDN = {
 };
 
 const TRACT_ARRAYS = [
-  'id', 'lat', 'lon', 'p', 'pred', 'actual', 'black', 'hisp', 'white',
+  'id', 'lat', 'lon', 'p', 'pred', 'actual', 'black', 'hisp', 'white', 'asian', 'other',
   'f1', 's1', 'f2', 's2', 'f3', 's3',
 ];
 
@@ -101,7 +101,13 @@ function formatFor(key, value) {
     key === 'food_desert_share' ||
     key === 'holc.cd_rate' ||
     key === 'holc.ab_rate' ||
-    key === 'fairness.counterfactual_flip_rate'
+    key === 'fairness.counterfactual_flip_rate' ||
+    key === 'fairness.recall_q1_asian' ||
+    key === 'fairness.recall_q4_asian' ||
+    key === 'fairness.fpr_q1_asian' ||
+    key === 'fairness.fpr_q4_asian' ||
+    key === 'fairness.asian_q4_urban_share' ||
+    key === 'fairness.asian_q4_desert_rate'
   ) {
     const scaled = value * 100;
     return { text: scaled.toFixed(1) + '%', count: +scaled.toFixed(1), decimals: 1, suffix: '%' };
@@ -109,7 +115,12 @@ function formatFor(key, value) {
   if (key === 'holc.ratio' || key === 'holc.ratio_test' || key === 'holc.label_ratio') {
     return { text: value.toFixed(2), count: value, decimals: 2, suffix: '' };
   }
-  if (key === 'fairness.f1_delta_pts' || key === 'fairness.fpr_disparity_q4_q1') {
+  if (
+    key === 'fairness.f1_delta_pts' ||
+    key === 'fairness.fpr_disparity_q4_q1' ||
+    key === 'fairness.fpr_disparity_q4_q1_asian' ||
+    key === 'fairness.asian_q4_min_pct'
+  ) {
     return { text: value.toFixed(1), count: value, decimals: 1, suffix: '' };
   }
   if (
@@ -357,6 +368,8 @@ async function onSelect(i) {
   $('tract-black').textContent = fmtPct(tracts.black[i]);
   $('tract-hisp').textContent = fmtPct(tracts.hisp[i]);
   $('tract-white').textContent = fmtPct(tracts.white[i]);
+  $('tract-asian').textContent = fmtPct(tracts.asian[i]);
+  $('tract-other').textContent = fmtPct(tracts.other[i]);
   showTract(true);
   $('tract-detail').scrollIntoView({
     block: 'nearest',

@@ -1,8 +1,8 @@
 {
-  "Accuracy": 0.8513820914041497,
-  "Precision (food desert class)": 0.44609800362976404,
-  "Recall (food desert class)": 0.6611081226465841,
-  "F1 (food desert class)": 0.5327264846120503,
-  "ROC-AUC": 0.8850028146572446,
-  "Average Precision": 0.5207772589076566
+  "Accuracy": 0.8560694836975253,
+  "Precision (food desert class)": 0.4575454208379681,
+  "Recall (food desert class)": 0.6637977407208177,
+  "F1 (food desert class)": 0.5417032484635645,
+  "ROC-AUC": 0.8897795236194741,
+  "Average Precision": 0.5253220414562156
 }

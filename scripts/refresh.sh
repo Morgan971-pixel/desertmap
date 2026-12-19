@@ -1,8 +1,10 @@
 #!/usr/bin/env bash
 # Re-run the analysis and rebuild everything the site shows.
 #
-# Stage 1, in parallel (each step reads only committed inputs):
-#   nb04 tuning + metrics, nb05 fairness audit, nb06 XAI figures, scripts/tract_shap.py
+# Stage 0, in order: nb02 cleaning (writes data/processed), then nb03 baseline and nb04 tuning
+#   (nb04 writes the params every later step reads).
+# Stage 1, in parallel (each step reads only stage 0 outputs):
+#   nb01 EDA figures, nb05 fairness audit, nb06 XAI figures, scripts/tract_shap.py
 # Stage 2, in order: consistency check, site export, tests, model card, old-vs-new numbers.
 #
 #   scripts/refresh.sh                 # SHAP_JOBS=6 by default
@@ -30,10 +32,15 @@ step() {  # step NAME CMD...: run CMD, log to $LOG/NAME.log, report one line
   fi
 }
 
-echo "stage 1 (parallel), logs in $LOG"
+echo "stage 0 (in order), logs in $LOG"
+step nb02 nbx 02_cleaning.ipynb
+step nb03 nbx 03_baseline_model.ipynb
+step nb04 nbx 04_random_forest.ipynb
+
+echo "stage 1 (parallel)"
 pids=()
 step tract_shap uv run python scripts/tract_shap.py --jobs "$SHAP_JOBS" & pids+=($!)
-step nb04 nbx 04_random_forest.ipynb & pids+=($!)
+step nb01 nbx 01_eda.ipynb & pids+=($!)
 step nb05 nbx 05_fairness_audit.ipynb & pids+=($!)
 step nb06 nbx 06_xai.ipynb & pids+=($!)
 fail=0

@@ -17,21 +17,11 @@ CROSSWALK = ROOT / "data" / "raw" / "holc_tract_crosswalk.csv"
 ATLAS = ROOT / "data" / "raw" / "FoodAccessResearchAtlasData2019.csv"
 OUT_DIR = ROOT / "site" / "data"
 
-FEATURES = [
-    "MedianFamilyIncome", "PovertyRate", "pct_nhblack10", "pct_hisp10",
-    "pct_nhwhite10", "pct_hunv10", "pct_snap16", "Pop2010", "Urban",
-]
-FEATURE_LABELS = {
-    "MedianFamilyIncome": "Median Family Income",
-    "PovertyRate": "Poverty Rate",
-    "pct_nhblack10": "% Black Population",
-    "pct_hisp10": "% Hispanic Population",
-    "pct_nhwhite10": "% White Population",
-    "pct_hunv10": "% Households, No Vehicle",
-    "pct_snap16": "% SNAP-Enrolled Households",
-    "Pop2010": "Total Population (2010)",
-    "Urban": "Urban Tract (yes/no)",
-}
+from features import FEATURE_LABELS, FEATURES, add_share_columns
+
+# Site key for each race/ethnicity share shown in the tract panel.
+SHARE_KEYS = {"pct_black10": "black", "pct_hisp10": "hisp", "pct_white10": "white",
+              "pct_asian10": "asian", "pct_other10": "other"}
 FAIRNESS_JSON = ROOT / "outputs" / "fairness_metrics.json"
 # Probabilities and SHAP values are rounded once, here, to the 3 dp the site shows.
 DISPLAY_DP = 3
@@ -45,7 +35,7 @@ def load_tracts(parquet=PARQUET, centroids=CENTROIDS, atlas=ATLAS) -> pd.DataFra
     if not pathlib.Path(atlas).exists():
         raise FileNotFoundError(
             f"Raw USDA Food Access Research Atlas not found at {atlas}; it is required "
-            "for uncapped race shares (the parquet's pct_* columns are IQR-capped)."
+            "for the per-tract race shares shown on the site."
         )
     preds = pd.read_parquet(parquet)
     c = pd.read_csv(centroids)
@@ -59,12 +49,13 @@ def load_tracts(parquet=PARQUET, centroids=CENTROIDS, atlas=ATLAS) -> pd.DataFra
     df = df.dropna(subset=["LATITUDE", "LONGITUDE"]).reset_index(drop=True)
     n_input = len(preds)
 
-    a = pd.read_csv(atlas, usecols=["CensusTract", "Pop2010", "TractBlack",
-                                    "TractHispanic", "TractWhite"])
-    pop = a["Pop2010"].where(a["Pop2010"] > 0)
-    shares = ["share_black", "share_hisp", "share_white"]
-    for src, dst in zip(["TractBlack", "TractHispanic", "TractWhite"], shares):
-        a[dst] = (a[src] / pop * 100).clip(upper=100)
+    a = pd.read_csv(atlas, usecols=["CensusTract", "Pop2010", "OHU2010", "TractHUNV", "TractSNAP",
+                                    "TractWhite", "TractBlack", "TractAsian", "TractNHOPI",
+                                    "TractAIAN", "TractOMultir", "TractHispanic"],
+                    na_values=["NULL"])
+    add_share_columns(a)
+    shares = [f"share_{k}" for k in SHARE_KEYS.values()]
+    a = a.rename(columns={col: f"share_{k}" for col, k in SHARE_KEYS.items()})
     df = df.merge(a[["CensusTract", *shares]], on="CensusTract",
                   how="left", validate="many_to_one")
     n_null = int(df[shares].isna().any(axis=1).sum())
@@ -90,9 +81,7 @@ def tracts_payload(df: pd.DataFrame) -> dict:
         "p": _r(df["prediction_probability"], DISPLAY_DP),
         "pred": df["predicted_label"].astype(int).tolist(),
         "actual": df["LILATracts_1And10"].astype(int).tolist(),
-        "black": _r(df["share_black"], 1),
-        "hisp": _r(df["share_hisp"], 1),
-        "white": _r(df["share_white"], 1),
+        **{k: _r(df[f"share_{k}"], 1) for k in SHARE_KEYS.values()},
     }
     for k in (1, 2, 3):
         payload[f"f{k}"] = [idx[f] for f in df[f"top{k}_feature"]]
@@ -135,6 +124,28 @@ def global_shap(df: pd.DataFrame) -> list[dict]:
     return sorted(rows, key=lambda r: r["total"], reverse=True)
 
 
+def _quartile(rows: list[dict], name: str) -> dict:
+    """Return one quartile row from a fairness_metrics quartile table."""
+    return next(r for r in rows if r["quartile"] == name)
+
+
+def asian_q4_context(min_pct: float, parquet=PARQUET, atlas=ATLAS) -> dict:
+    """Urban share and food desert rate among all tracts at or above the audit's top
+    % Asian quartile cutoff, so the site can say what those tracts look like.
+    Reads only the raw atlas and the predictions file, both present in CI."""
+    labels = pd.read_parquet(parquet, columns=["CensusTract", "LILATracts_1And10"])
+    a = pd.read_csv(atlas, usecols=["CensusTract", "Urban", "Pop2010", "OHU2010", "TractHUNV",
+                                    "TractSNAP", "TractWhite", "TractBlack", "TractAsian",
+                                    "TractNHOPI", "TractAIAN", "TractOMultir", "TractHispanic"],
+                    na_values=["NULL"])
+    add_share_columns(a)
+    d = labels.merge(a[["CensusTract", "Urban", "pct_asian10"]], on="CensusTract",
+                     how="left", validate="one_to_one")
+    top = d[d["pct_asian10"] >= min_pct]
+    return {"asian_q4_urban_share": float(top["Urban"].mean()),
+            "asian_q4_desert_rate": float(top["LILATracts_1And10"].mean())}
+
+
 def build_summary(df: pd.DataFrame) -> dict:
     preds = pd.read_parquet(PARQUET, columns=["LILATracts_1And10"])
     fair = json.loads(FAIRNESS_JSON.read_text())
@@ -162,6 +173,13 @@ def build_summary(df: pd.DataFrame) -> dict:
             "fpr_q1": fair["fpr_q1"],
             "fpr_q4": fair["fpr_q4"],
             "fpr_disparity_q4_q1": fair["fpr_disparity_q4_q1"],
+            "fpr_disparity_q4_q1_asian": fair["fpr_disparity_q4_q1_asian"],
+            "fpr_q1_asian": fair["fpr_q1_asian"],
+            "fpr_q4_asian": fair["fpr_q4_asian"],
+            "recall_q1_asian": _quartile(fair["asian_quartiles"], "Q1")["recall"],
+            "recall_q4_asian": _quartile(fair["asian_quartiles"], "Q4")["recall"],
+            "asian_q4_min_pct": fair["asian_q4_min_pct"],
+            **asian_q4_context(fair["asian_q4_min_pct"]),
         },
     }
 

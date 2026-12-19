@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import json
 import pathlib
+import sys
 
 import matplotlib
 
@@ -20,6 +21,8 @@ from matplotlib import font_manager  # noqa: E402
 HERE = pathlib.Path(__file__).resolve().parent
 ROOT = HERE.parent.parent
 SUMMARY = ROOT / "site" / "data" / "summary.json"
+sys.path.insert(0, str(ROOT / "scripts"))
+from features import RACE_ETHNICITY  # noqa: E402
 
 INK = "#1f2937"
 MUTED = "#6b7280"
@@ -73,7 +76,7 @@ def write_numbers(s: dict) -> None:
     rf, lr = met["random_forest"], met["logistic_regression"]
     shap_total = sum(r["total"] for r in s["global_shap"])
     shares = {r["feature"]: r["total"] / shap_total for r in s["global_shap"]}
-    race = ("pct_nhblack10", "pct_hisp10", "pct_nhwhite10")
+    race = [f for f in RACE_ETHNICITY if f in shares]
     share = s["food_desert_share"]
 
     macros = {
@@ -95,6 +98,13 @@ def write_numbers(s: dict) -> None:
         "ShapIncomeShare": pct(shares["MedianFamilyIncome"], 0) + r"\%",
         "ShapPovertyShare": pct(shares["PovertyRate"], 0) + r"\%",
         "ShapRaceShare": pct(sum(shares[f] for f in race), 0) + r"\%",
+        "AsianRecallQFour": pct(fair["recall_q4_asian"]) + r"\%",
+        "AsianRecallQOne": pct(fair["recall_q1_asian"]) + r"\%",
+        "AsianFprQFour": pct(fair["fpr_q4_asian"]) + r"\%",
+        "AsianFprQOne": pct(fair["fpr_q1_asian"]) + r"\%",
+        "AsianQFourMin": f"{fair['asian_q4_min_pct']:.1f}" + r"\%",
+        "AsianQFourUrban": pct(fair["asian_q4_urban_share"], 0) + r"\%",
+        "AsianQFourDesert": pct(fair["asian_q4_desert_rate"]) + r"\%",
     }
     for g in "ABCD":
         macros[f"HolcRate{g}"] = pct(holc["rates"][g]) + r"\%"
@@ -160,8 +170,8 @@ def shap_chart(s: dict) -> None:
     total = sum(r["total"] for r in rows)
     shares = [r["total"] / total * 100 for r in rows]
     labels = [r["label"] for r in rows]
-    fig, ax = plt.subplots(figsize=(FIG_WIDTH, 2.5))
-    ax.barh(range(len(rows)), shares, height=0.66, color=TEAL)
+    fig, ax = plt.subplots(figsize=(FIG_WIDTH, 2.15))
+    ax.barh(range(len(rows)), shares, height=0.7, color=TEAL)
     for i, v in enumerate(shares):
         ax.text(v + 0.8, i, f"{v:.1f}%", va="center", fontsize=7, color=INK)
     ax.set_yticks(range(len(rows)))
