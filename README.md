@@ -132,9 +132,9 @@ Even if the pattern is income geography, that geography aligns with 90-year-old 
 
 ## Interactive Site
 
-A static web app shows predictions for all 72,531 tracts, with tract-level SHAP explanations. The two-page [model card](docs/model_card/desertmap_model_card.pdf) summarizes the model, data, metrics and limits.
+A static web app maps predictions for 72,506 of the 72,531 tracts (the other 25 have no Census coordinates), with tract-level SHAP explanations. The two-page [model card](docs/model_card/desertmap_model_card.pdf) summarizes the model, data, metrics and limits.
 
-![DesertMap interactive map: 72,531 U.S. census tracts colored by predicted food desert probability](outputs/figures/app_map_preview.png)
+![DesertMap interactive map: 72,506 U.S. census tracts colored by predicted food desert probability](outputs/figures/app_map_preview.png)
 
 **Live site:** [desertmap.vercel.app](https://desertmap.vercel.app)
 
