@@ -126,6 +126,8 @@ The counterfactual test addresses this directly. All five race and ethnicity sha
 
 Even if the pattern is income geography, that geography aligns with 90-year-old federal grading maps, and the explanation for that match is the redlining story.
 
+**How tracts count as graded:** The 1.52x gap counts any tract that touches a graded area, and it shrinks under a stricter rule: 1.27x when at least half of a tract's land was graded, and 1.10x at three quarters.
+
 **What this study can and cannot claim:** This is observational. Causation is not established. The finding is that (1) the pattern shows up in four tests, (2) racial composition carries predictive signal beyond income and poverty, (3) the model's errors run in opposite directions for different groups, and (4) that is sufficient reason to audit the model before any deployment affecting food access decisions. Responsible use calls for disclosing the disparity, whether or not the causation question is settled.
 
 ---
