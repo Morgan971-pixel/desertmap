@@ -53,11 +53,17 @@ export async function startStory(root, summary) {
   let view, sheet, finale, cur = 0, running = false;
 
   function layout() {
-    const W = root.clientWidth, H = window.innerHeight, dpr = Math.min(window.devicePixelRatio || 1, 2), phone = W <= 820;
-    const R = phone ? { x: 8, y: 36, w: W - 16, h: H * 0.56 } : { x: W * 0.38, y: 34, w: W * 0.58, h: H - 92 };
-    view = { W, H, dpr, phone, R };
+    const W = root.clientWidth, screen = window.innerHeight, dpr = Math.min(window.devicePixelRatio || 1, 2), phone = W <= 820;
+    const H = phone ? canvas.parentNode.clientHeight : screen; // phones give the picture the top of the screen
+    const R = phone ? { x: 8, y: 36, w: W - 16, h: H - 50 } : { x: W * 0.38, y: 34, w: W * 0.58, h: H - 92 };
+    view = { W, H, screen, dpr, phone, R }; settle();
     canvas.width = Math.round(W * dpr); canvas.height = Math.round(H * dpr);
     sheet = paper(view); finale = layer(view); for (const scene of [...towns.values(), country, road, guess, mistakes]) scene.layout(view);
+  }
+
+  // A phone caption taller than the space under the picture scrolls on until its last line shows, then waits.
+  function settle() {
+    for (const c of captions) c.style.setProperty('--rest', view.phone ? `${Math.min(view.H, view.screen - c.offsetHeight)}px` : '0px');
   }
 
   // Lay fresh paper over the last scene, so the next one starts on a clean sheet.
@@ -97,8 +103,9 @@ export async function startStory(root, summary) {
   }
 
   function target() {
-    const tops = captions.map((c) => c.getBoundingClientRect().top), box = root.getBoundingClientRect();
-    const p = position(tops, view.H * (view.phone ? 0.92 : 0.8), box.bottom, view.H, -box.top);
+    const marks = view.phone ? steps : captions; // a phone caption sits at the top of its step until it parks
+    const tops = marks.map((el) => el.getBoundingClientRect().top), box = root.getBoundingClientRect();
+    const p = position(tops, view.screen * (view.phone ? 0.92 : 0.8), box.bottom, view.screen, -box.top);
     return calm.matches ? settled(p, steps.length) : p;
   }
   function frame() {
@@ -121,9 +128,10 @@ export async function startStory(root, summary) {
   addEventListener('scroll', wake, { passive: true });
   addEventListener('resize', () => {
     // Phone browsers resize the window when their toolbar slides away; that is no reason to redraw.
-    if (view.phone && root.clientWidth === view.W && Math.abs(window.innerHeight - view.H) < 120) return;
+    if (view.phone && root.clientWidth === view.W && Math.abs(window.innerHeight - view.screen) < 120) return;
     layout(); wake();
   });
   calm.addEventListener('change', wake);
+  const grown = new ResizeObserver(settle); captions.forEach((c) => grown.observe(c)); // the guess adds its answer
   return { render, steps };
 }
