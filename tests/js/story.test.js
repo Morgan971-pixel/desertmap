@@ -151,3 +151,23 @@ test("the county sentence reads well for any count", () => {
   assert.equal(countyLine("A", { n: 1, flagged: 0, actual: 0, both: 0 }), "A is a single neighborhood in this data. The model and the USDA both say it is not a food desert.");
   assert.equal(countyLine("A", { n: 9, flagged: 2, actual: 0, both: 0 }), "In A, the model calls 2 of 9 neighborhoods food deserts. The USDA counts none.");
 });
+
+test("small steps are joined, and every sentence in them is kept", () => {
+  const step = (name) => html.split(`data-step="${name}"`)[1]?.split('data-step="')[0] ?? "";
+  assert.match(step("holc"), /Between 1935 and 1940[\s\S]*Now we zoom in on Birmingham, Alabama\./);
+  assert.match(step("grades"), /Grade A[\s\S]*mostly white, affluent areas\.[\s\S]*Grade B[\s\S]*Grade C[\s\S]*“Declining\.”/);
+  assert.match(step("overlay"), /never saw a single HOLC grade\.[\s\S]*Then we laid its predictions over the 1930s maps\./);
+  assert.equal(html.match(/data-step="/g).length, 19);
+});
+
+test("the opening offers a way past the story", () => {
+  const opening = html.slice(html.indexOf('data-step="hero"'), html.indexOf('data-step="road"'));
+  assert.match(opening, /<a href="#explore">Skip the story and explore the map<\/a>/);
+  assert.equal(html.match(/Skip the story/g).length, 1);
+});
+
+test("how the needle's neighborhoods were chosen is stated once, in the methodology", () => {
+  const note = "We chose the Birmingham one because its answer changes. The others are random.";
+  assert.equal(html.split(note).length, 2);
+  assert.ok(html.indexOf(note) > html.indexOf("<summary>Methodology"));
+});

@@ -78,7 +78,7 @@ export async function startStory(root, summary) {
     const t = at(p), { W, H, dpr } = view;
     cx.setTransform(dpr, 0, 0, dpr, 0, 0); cx.globalAlpha = 1; cx.drawImage(sheet, 0, 0, W, H);
     const nation = t('nation', 0.05, 0.5);
-    const dive = t('dive', 0.05, 0.75), met = t('pair', 0, 0.4), opened = t('tracts', 0, 0.35);
+    const dive = t('holc', 0.05, 0.75), met = t('pair', 0, 0.4), opened = t('tracts', 0, 0.35);
     if (met < 1) road.draw(cx, { walk: t('road', 0.02, 1) * 0.94 + t('health', 0, 0.35) * 0.06, people: t('people', 0.02, 0.8) });
     if (met > 0) cover(met / 0.4);
     if (met > 0 && opened < 1) pair.draw(cx, seg(met, 0.2, 1), t('pair', 0.2, 0.38));
@@ -92,10 +92,10 @@ export async function startStory(root, summary) {
       const age = calm.matches ? 1 : seg(performance.now() - since, 0, TOWN_MS), fly = Math.min(t('count', 0.02, 0.65), seg(age, 0.35, 1));
       const replay = shown !== city || age < 1;
       (replay ? shown : city).draw(cx, {
-        sheet: 1, A: t('gradeA', 0.05, 0.6), B: t('gradeBC', 0.05, 0.4), C: t('gradeBC', 0.3, 0.65), D: t('gradeD', 0.05, 0.65),
-        quiet: 1 - 0.5 * t('unseen', 0, 0.5) + 0.28 * t('overlay', 0, 0.3), stamp: t('overlay', 0.05, 0.6), fly,
+        sheet: 1, A: t('grades', 0.03, 0.25), B: t('grades', 0.22, 0.4), C: t('grades', 0.35, 0.55), D: t('gradeD', 0.05, 0.65),
+        quiet: 1 - 0.5 * t('overlay', 0, 0.2) + 0.28 * t('overlay', 0.22, 0.38), stamp: t('overlay', 0.22, 0.58), fly,
       });
-      cx.globalAlpha = 1 - t('unseen', 0, 0.2); pair.pins(cx, t('shaped', 0.15, 0.55)); cx.globalAlpha = 1;
+      cx.globalAlpha = 1 - t('overlay', 0, 0.15); pair.pins(cx, t('shaped', 0.15, 0.55)); cx.globalAlpha = 1;
     }
     const alarms = t('alarms', 0, 0.75), missed = t('missed', 0, 0.75), flip = t('flips', 0, 0.2), local = t('county', 0, 0.2), lesson = t('lesson', 0, 0.35);
     if (nation > 0 && alarms < 0.15) { cover(nation / 0.3); city.drawNation(cx, summary.holc.rates, ease(nation)); }
