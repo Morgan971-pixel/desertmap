@@ -30,14 +30,14 @@ test("city counts shown in the story", () => {
   assert.deepEqual(counts("baltimore"), [11, 155, 13, 120]);
 });
 
-test("the pair is one A tract and one D tract from the Birmingham sheet, and only the right one is a food desert", () => {
+test("the pair is one A tract and one D tract from the Birmingham sheet, and only the left one is a food desert", () => {
   const sheet = json("data/story/birmingham.json").tracts;
-  assert.deepEqual(us.pair.map((p) => p.grade), ["A", "D"]);
+  assert.deepEqual(us.pair.map((p) => p.grade), ["D", "A"]);
   for (const p of us.pair) assert.equal(sheet.find((t) => t.id === p.id).f, p.flag);
-  assert.deepEqual(us.pair.map((p) => p.actual), [0, 1]);
-  assert.deepEqual(us.pair.map((p) => p.flag), [0, 1]);
-  assert.match(html, /The one on the right is a food desert\./);
-  assert.match(html, /The left one was graded A\. The right one was graded D\./);
+  assert.deepEqual(us.pair.map((p) => p.actual), [1, 0]);
+  assert.deepEqual(us.pair.map((p) => p.flag), [1, 0]);
+  assert.match(html, /The one on the left is a food desert\./);
+  assert.match(html, /The left one was graded D\. The right one was graded A\./);
 });
 
 test("the pair is about 6 miles apart, as the page says", () => {
@@ -46,10 +46,11 @@ test("the pair is about 6 miles apart, as the page says", () => {
   const h = Math.sin((b[0] - a[0]) / 2) ** 2 + Math.cos(a[0]) * Math.cos(b[0]) * Math.sin((b[1] - a[1]) / 2) ** 2;
   assert.equal(Math.round(2 * 3959 * Math.asin(Math.sqrt(h))), 6);
   assert.match(html, /They are about 6 miles apart\./);
+  assert.ok(a[1] < b[1], "the left one is also on the left of the map");
 });
 
 test("the facts about the pair are drawn and in the page", () => {
-  assert.deepEqual(clues(us.pair[1]), ["$31,250", "typical family income", "14% of households", "have no car"]);
+  assert.deepEqual(clues(us.pair[0]), ["$31,250", "typical family income", "14% of households", "have no car"]);
   for (const t of us.pair) assert.ok(html.includes(clueText(t)), clueText(t));
 });
 
