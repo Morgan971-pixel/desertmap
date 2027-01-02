@@ -43,11 +43,10 @@
       <div class="step" data-step="people"><div class="caption">
         <p><strong>19 million</strong> Americans live in food deserts, about 1 in 16.</p>
       </div></div>
-      <div class="step" data-step="guess"><div class="caption" id="guess">
-        <p>Here are two real neighborhoods in Birmingham, Alabama. Which one is a food desert?</p>
+      <div class="step" data-step="pair"><div class="caption">
+        <p>Here are two real neighborhoods in Birmingham, Alabama. They are about 6 miles apart. The one on the right is a food desert.</p>
         <p class="visually-hidden">Left: $170,000 typical family income, 3% of households have no car. Right: $31,250 typical family income, 14% of households have no car.</p>
-        <p class="choices"><button type="button" data-pick="0">The left one</button> <button type="button" data-pick="1">The right one</button></p>
-        <div id="guess-answer" aria-live="polite"></div>
+        <p>You will see this pair again later.</p>
       </div></div>
       <div class="step" data-step="tracts"><div class="caption">
         <p>Each dot is a census tract. The map shows <span data-bind="n_mapped">…</span> of the <span data-bind="n_tracts">…</span> tracts analyzed.</p>
@@ -76,7 +75,7 @@
       </div></div>
       <div class="step" data-step="shaped"><div class="caption">
         <p>Those grades shaped where grocery stores opened, where roads went and which communities got public money.</p>
-        <p>The two neighborhoods you compared are both on this map. One was graded A. The other was graded D.</p>
+        <p>You saw these two neighborhoods earlier. The left one was graded A. The right one was graded D.</p>
       </div></div>
       <div class="step" data-step="unseen"><div class="caption">
         <p>Our model trained on <em>modern</em> data and never saw a single HOLC grade.</p>
@@ -250,7 +249,7 @@
             <h3 class="label">What drives predictions overall?</h3>
             <p class="note">Total SHAP importance across all <span data-bind="n_mapped">…</span> mapped tracts. Longer bar, stronger driver.</p>
             <div id="chart-global-shap" class="chart-slot" data-chart-label="Bar chart of total SHAP importance per feature"></div>
-            <p class="note">Median family income and poverty rate matter most. Racial composition ranks lower overall. <strong class="accent">The audit above measures how much it still moves predictions.</strong></p>
+            <p class="note">Median family income and poverty rate matter most. That is expected because low income is part of the definition. Racial composition ranks lower overall. <strong class="accent">The audit above measures how much it still moves predictions.</strong></p>
           </div>
         </div>
         <div class="aside">
@@ -262,31 +261,16 @@
 
     <section class="plate" id="impact" aria-labelledby="impact-heading">
       <div class="wrap">
-        <h2 id="impact-heading">What auditing changes</h2>
+        <h2 id="impact-heading">What the audit found</h2>
         <p class="prose">An F1 of <span data-bind="metrics.random_forest.f1">…</span> looks fine overall. The audit shows that the errors cluster by race. The most Black tracts get more false alarms. The most Asian tracts have more missed food deserts.</p>
-        <div class="grid grid-2">
-          <div class="block without">
-            <h3 class="label">Without auditing</h3>
-            <ul>
-              <li>The <span data-bind="fairness.fpr_disparity_q4_q1">…</span>x false positive gap stays invisible</li>
-              <li>Missed food deserts in heavily Asian tracts stay hidden</li>
-              <li>Nobody sees the HOLC pattern</li>
-              <li>Racial composition steers predictions unnoticed</li>
-              <li>Deployment turns historical discrimination into policy</li>
-            </ul>
-          </div>
-          <div class="block with">
-            <h3 class="label">With auditing</h3>
-            <ul>
-              <li>The <span data-bind="fairness.fpr_disparity_q4_q1">…</span>x false positive gap is found and documented</li>
-              <li>The audit finds missed food deserts. The model catches only <span data-bind="fairness.recall_q4_asian">…</span> of them in the most Asian tracts.</li>
-              <li>C and D tracts are <span data-bind="holc.ratio">…</span>x more likely to be flagged than A and B tracts</li>
-              <li>SHAP explains every single prediction</li>
-              <li>The audit points to two fixes, which are equalized-odds calibration and adversarial debiasing.</li>
-              <li>The model serves as evidence of the problem</li>
-            </ul>
-          </div>
-        </div>
+        <ul>
+          <li>The <span data-bind="fairness.fpr_disparity_q4_q1">…</span>x false positive gap is found and documented</li>
+          <li>The audit finds missed food deserts. The model catches only <span data-bind="fairness.recall_q4_asian">…</span> of them in the most Asian tracts.</li>
+          <li>C and D tracts are <span data-bind="holc.ratio">…</span>x more likely to be flagged than A and B tracts</li>
+          <li>SHAP explains every single prediction</li>
+          <li>The audit points to two fixes, which are equalized-odds calibration and adversarial debiasing.</li>
+          <li>The model serves as evidence of the problem</li>
+        </ul>
         <details class="disclosure">
           <summary>Methodology</summary>
           <dl>

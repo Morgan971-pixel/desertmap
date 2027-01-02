@@ -2,7 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { tally } from "../../site/js/story/city.js";
-import { answerText, clueText, clues } from "../../site/js/story/guess.js";
+import { clueText, clues } from "../../site/js/story/pair.js";
 import { hundreds } from "../../site/js/story/mistakes.js";
 
 const read = (f) => readFileSync(new URL(`../../site/${f}`, import.meta.url));
@@ -30,26 +30,42 @@ test("city counts shown in the story", () => {
   assert.deepEqual(counts("baltimore"), [11, 155, 13, 120]);
 });
 
-test("the guess uses one A tract and one D tract from the Birmingham sheet", () => {
+test("the pair is one A tract and one D tract from the Birmingham sheet, and only the right one is a food desert", () => {
   const sheet = json("data/story/birmingham.json").tracts;
   assert.deepEqual(us.pair.map((p) => p.grade), ["A", "D"]);
   for (const p of us.pair) assert.equal(sheet.find((t) => t.id === p.id).f, p.flag);
-  assert.deepEqual(us.pair.map((p) => p.flag), us.pair.map((p) => p.actual), "the text says the USDA agrees");
+  assert.deepEqual(us.pair.map((p) => p.actual), [0, 1]);
+  assert.deepEqual(us.pair.map((p) => p.flag), [0, 1]);
+  assert.match(html, /The one on the right is a food desert\./);
+  assert.match(html, /The left one was graded A\. The right one was graded D\./);
 });
 
-test("the guess answers a right and a wrong pick", () => {
-  assert.equal(answerText(us.pair, 1)[0], "Yes, the right one.");
-  assert.equal(answerText(us.pair, 0)[0], "It’s the right one.");
+test("the pair is about 6 miles apart, as the page says", () => {
+  const d = json("data/tracts.json"), rad = Math.PI / 180;
+  const [a, b] = us.pair.map((p) => { const i = d.id.indexOf(p.id); return [d.lat[i] * rad, d.lon[i] * rad]; });
+  const h = Math.sin((b[0] - a[0]) / 2) ** 2 + Math.cos(a[0]) * Math.cos(b[0]) * Math.sin((b[1] - a[1]) / 2) ** 2;
+  assert.equal(Math.round(2 * 3959 * Math.asin(Math.sqrt(h))), 6);
+  assert.match(html, /They are about 6 miles apart\./);
 });
 
-test("the clues come before the guess, drawn and in the page", () => {
+test("the facts about the pair are drawn and in the page", () => {
   assert.deepEqual(clues(us.pair[1]), ["$31,250", "typical family income", "14% of households", "have no car"]);
-  for (const t of us.pair) assert.ok(html.toString().includes(clueText(t)), clueText(t));
+  for (const t of us.pair) assert.ok(html.includes(clueText(t)), clueText(t));
 });
 
-test("income is the model's strongest clue, as the answer says", () => {
+test("income and poverty lead the model, and the page says why that is expected", () => {
   const shap = json("data/summary.json").global_shap;
-  assert.equal([...shap].sort((a, b) => b.total - a.total)[0].feature, "MedianFamilyIncome");
+  const top = [...shap].sort((a, b) => b.total - a.total).slice(0, 2).map((f) => f.feature);
+  assert.deepEqual(top, ["MedianFamilyIncome", "PovertyRate"]);
+  assert.match(html, /poverty rate matter most\. That is expected because low income is part of the definition\./);
+});
+
+test("the audit section gives its findings once", () => {
+  const section = html.slice(html.indexOf('id="impact"'), html.indexOf("Methodology"));
+  assert.match(section, /<h2[^>]*>What the audit found<\/h2>/);
+  assert.equal(section.match(/<ul/g).length, 1);
+  assert.equal(section.match(/fairness\.fpr_disparity_q4_q1"/g).length, 1);
+  assert.doesNotMatch(section, /With(out)? auditing/);
 });
 
 test("groups of one hundred come from the audit summary", () => {
