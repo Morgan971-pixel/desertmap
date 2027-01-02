@@ -86,13 +86,28 @@
       </div></div>
       <div class="step" data-step="count"><div class="caption">
         <p id="count-line" aria-live="polite"></p>
+        <p>See another city:</p>
+        <p class="towns"><button type="button" data-town="birmingham" aria-pressed="true">Birmingham</button><button type="button" data-town="louisville">Louisville</button><button type="button" data-town="nashville">Nashville</button><button type="button" data-town="baltimore">Baltimore</button></p>
       </div></div>
       <div class="step" data-step="nation"><div class="caption">
         <p>Across every graded city, tracts graded C or D are <strong><span data-bind="holc.ratio">…</span>x</strong> more likely to be predicted food deserts than tracts graded A or B (<span data-bind="holc.cd_rate">…</span> vs <span data-bind="holc.ab_rate">…</span>). Held-out tracts alone: <span data-bind="holc.ratio_test">…</span>x. Actual food desert rates: <span data-bind="holc.label_ratio">…</span>x, so the model tracks a real gap.</p>
         <p class="small">Birmingham shows it more sharply than most. In some cities, Baltimore among them, the pattern reverses.</p>
       </div></div>
-
-      <!-- mistakes -->
+      <div class="step" data-step="alarms"><div class="caption">
+        <h3>Unequal mistakes</h3>
+        <p>The model wrongly flags tracts with the most Black residents at <span data-bind="fairness.fpr_disparity_q4_q1">…</span>x the rate of tracts with the fewest. (False positive rate, top vs bottom quartile.)</p>
+      </div></div>
+      <div class="step" data-step="missed"><div class="caption">
+        <h3>Missed food deserts</h3>
+        <p>In tracts with the most Asian residents (top quartile, <span data-bind="fairness.asian_q4_min_pct">…</span>% or more), the model catches <span data-bind="fairness.recall_q4_asian">…</span> of real food deserts, against <span data-bind="fairness.recall_q1_asian">…</span> where Asian residents are fewest. False alarms there are rare (<span data-bind="fairness.fpr_q4_asian">…</span> against <span data-bind="fairness.fpr_q1_asian">…</span>), so the error runs the other way: real need goes unflagged. These tracts are <span data-bind="fairness.asian_q4_urban_share">…</span> urban and only <span data-bind="fairness.asian_q4_desert_rate">…</span> are food deserts, so treat this as a pattern to investigate; its cause is unproven. (Recall, top vs bottom quartile.)</p>
+      </div></div>
+      <div class="step" data-step="flips"><div class="caption">
+        <h3>Change race, change the answer</h3>
+        <p>Set all five race and ethnicity shares (% White, % Black, % Asian, % all other races, % Hispanic) to the held-out median, hold everything else fixed, and <span data-bind="fairness.counterfactual_flip_rate">…</span> of food desert predictions flip to “not a food desert.” (Counterfactual probe.)</p>
+      </div></div>
+      <div class="step" data-step="lesson"><div class="caption">
+        <blockquote>AI trained on present data inherits past policy. An audit is how you catch it.</blockquote>
+      </div></div>
     </section>
 
     <section class="plate" id="explore" aria-labelledby="explore-heading">

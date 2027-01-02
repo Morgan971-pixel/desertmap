@@ -1,9 +1,10 @@
 // The pinned stage: turns scroll position into pictures. Captions are ordinary page text.
 import { clock, ease, position, seg, settled } from './timeline.js';
-import { paper } from './ink.js';
+import { layer, paper } from './ink.js';
 import { createCity, tally } from './city.js';
 import { createCountry } from './country.js';
 import { answerText, createGuess } from './guess.js';
+import { createMistakes } from './mistakes.js';
 import { createRoad } from './road.js';
 
 const load = async (file) => {
@@ -22,20 +23,41 @@ export async function startStory(root, summary) {
     document.fonts.load("20px 'Goudy Bookletter 1911'"), document.fonts.load("20px 'Nanum Pen Script'"),
   ]);
   const city = createCity(home), country = createCountry(us, dots), road = createRoad(), guess = createGuess(city, us.pair);
-  root.querySelector('#count-line').textContent =
-    `In ${home.city}, the model flags ${tally(home.tracts, 'CD', true)} of the ${tally(home.tracts, 'CD')} tracts graded C or D, and ${tally(home.tracts, 'AB', true)} of the ${tally(home.tracts, 'AB')} graded A or B.`;
+  const mistakes = createMistakes(home.tracts, summary.fairness);
+  // The count can show other cities. `shown` is the one on stage and `since` when it arrived.
+  const towns = new Map([['birmingham', city]]), TOWN_MS = 3200;
+  let shown = city, since = -Infinity, wanted = 'birmingham';
+  const countLine = (d) => `In ${d.city}, the model flags ${tally(d.tracts, 'CD', true)} of the ${tally(d.tracts, 'CD')} tracts graded C or D, and ${tally(d.tracts, 'AB', true)} of the ${tally(d.tracts, 'AB')} graded A or B.`;
+  const buttons = [...root.querySelectorAll('[data-town]')], line = root.querySelector('#count-line');
+  line.textContent = countLine(home);
+
+  async function visit(slug, replay = true) {
+    wanted = slug;
+    if (!towns.has(slug)) {
+      try { const next = createCity(await load(`${slug}.json`)); next.layout(view); towns.set(slug, next); } catch (e) {
+        console.warn(`${slug} unavailable:`, e);
+        if (wanted === slug) line.textContent = 'That city could not load. Please try again.';
+        return;
+      }
+    }
+    if (wanted !== slug) return; // a later click won
+    shown = towns.get(slug); since = replay ? performance.now() : -Infinity; line.textContent = countLine(shown.data);
+    buttons.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.town === slug)));
+    wake();
+  }
+  buttons.forEach((b) => b.addEventListener('click', () => visit(b.dataset.town)));
 
   root.querySelector('#flag-count').textContent = us.flagged.toLocaleString('en-US');
   root.querySelector('#real-count').textContent = us.actual.toLocaleString('en-US');
 
-  let view, sheet, cur = 0, running = false;
+  let view, sheet, finale, cur = 0, running = false;
 
   function layout() {
     const W = root.clientWidth, H = window.innerHeight, dpr = Math.min(window.devicePixelRatio || 1, 2), phone = W <= 820;
     const R = phone ? { x: 8, y: 36, w: W - 16, h: H * 0.56 } : { x: W * 0.38, y: 34, w: W * 0.58, h: H - 92 };
     view = { W, H, dpr, phone, R };
     canvas.width = Math.round(W * dpr); canvas.height = Math.round(H * dpr);
-    sheet = paper(view); for (const scene of [city, country, road, guess]) scene.layout(view);
+    sheet = paper(view); finale = layer(view); for (const scene of [...towns.values(), country, road, guess, mistakes]) scene.layout(view);
   }
 
   // Lay fresh paper over the last scene, so the next one starts on a clean sheet.
@@ -55,18 +77,23 @@ export async function startStory(root, summary) {
     if (dive <= 0) country.draw(cx, { open: opened, dots: t('tracts', 0.2, 0.7), only: t('predicted', 0.05, 0.4) });
     else if (dive < 1) country.dive(cx, 'birmingham', dive, city.frame(), city.base());
     else if (nation < 0.3) {
-      cx.save(); cx.globalAlpha = 1;
-      city.draw(cx, {
+      // A newly chosen city shows its map for a moment, then lifts off into the count.
+      const age = calm.matches ? 1 : seg(performance.now() - since, 0, TOWN_MS), fly = Math.min(t('count', 0.02, 0.65), seg(age, 0.35, 1));
+      const replay = shown !== city || age < 1;
+      (replay ? shown : city).draw(cx, {
         sheet: 1, A: t('gradeA', 0.05, 0.6), B: t('gradeBC', 0.05, 0.4), C: t('gradeBC', 0.3, 0.65), D: t('gradeD', 0.05, 0.65),
-        quiet: 1 - 0.5 * t('unseen', 0, 0.5) + 0.28 * t('overlay', 0, 0.3), stamp: t('overlay', 0.05, 0.6), fly: t('count', 0.02, 0.65),
+        quiet: 1 - 0.5 * t('unseen', 0, 0.5) + 0.28 * t('overlay', 0, 0.3), stamp: t('overlay', 0.05, 0.6), fly,
       });
-      cx.globalAlpha = 1 - t('unseen', 0, 0.2); guess.pins(cx, t('shaped', 0.3, 0.75));
-      cx.restore();
+      cx.globalAlpha = 1 - t('unseen', 0, 0.2); guess.pins(cx, t('shaped', 0.15, 0.55)); cx.globalAlpha = 1;
     }
-    if (nation > 0) {
-      cover(nation / 0.3);
-      city.drawNation(cx, summary.holc.rates, ease(nation)); cx.globalAlpha = 1;
+    const alarms = t('alarms', 0, 0.75), lesson = t('lesson', 0, 0.35);
+    if (nation > 0 && alarms < 0.15) { cover(nation / 0.3); city.drawNation(cx, summary.holc.rates, ease(nation)); }
+    if (alarms > 0 && lesson < 1) { cover(alarms / 0.15); cx.globalAlpha = 1; mistakes.draw(cx, { alarms, missed: t('missed', 0, 0.75), flips: t('flips', 0, 0.75) }); }
+    if (lesson > 0) { // back to the map the story is about
+      cover(lesson / 0.5); const [c, x] = finale; x.clearRect(0, 0, W, H); city.draw(x, { sheet: 1, A: 1, B: 1, C: 1, D: 1, quiet: 0.78, stamp: 1, fly: 0 });
+      cx.globalAlpha = seg(lesson, 0.4, 1); cx.drawImage(c, 0, 0, W, H);
     }
+    cx.globalAlpha = 1;
   }
 
   function target() {
@@ -76,9 +103,10 @@ export async function startStory(root, summary) {
   }
   function frame() {
     const goal = target();
+    if (shown !== city && at(goal)('count') <= 0) visit('birmingham', false); // the story before the count is Birmingham's
     cur = calm.matches || Math.abs(goal - cur) < 0.0015 ? goal : cur + (goal - cur) * 0.16;
     render(cur);
-    if (cur !== goal || guess.settling()) requestAnimationFrame(frame); else running = false;
+    if (cur !== goal || guess.settling() || performance.now() - since < TOWN_MS) requestAnimationFrame(frame); else running = false;
   }
   const wake = () => { if (!running) { running = true; requestAnimationFrame(frame); } };
 

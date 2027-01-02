@@ -44,6 +44,10 @@ b.a { --mark: var(--a); } b.b { --mark: var(--b); } b.c { --mark: var(--c); } b.
 .choices button:hover, .towns button:hover, button[aria-pressed=true] { background: var(--ink); color: var(--sheet); }
 .choices button:active, .towns button:active { transform: translateY(1px); }
 
+.towns { display: grid; grid-template-columns: 1fr 1fr; gap: .6rem; }
+.caption h3 { font-size: 1.5em; }
+.caption blockquote { margin: 0; font: 400 1.65em/1.15 var(--display); text-wrap: balance; }
+
 /* ---------- reading sections */
 .wrap { width: min(72rem, 100% - 32px); margin-inline: auto; }
 .plate { padding: 4.5rem 0; position: relative; background: var(--paper); }
