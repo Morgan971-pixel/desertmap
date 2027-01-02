@@ -2,7 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { tally } from "../../site/js/story/city.js";
-import { answerText } from "../../site/js/story/guess.js";
+import { answerText, clueText, clues } from "../../site/js/story/guess.js";
 import { hundreds } from "../../site/js/story/mistakes.js";
 
 const read = (f) => readFileSync(new URL(`../../site/${f}`, import.meta.url));
@@ -38,8 +38,18 @@ test("the guess uses one A tract and one D tract from the Birmingham sheet", () 
 });
 
 test("the guess answers a right and a wrong pick", () => {
-  assert.match(answerText(us.pair, 1)[0], /^Yes\. It flags the right one/);
-  assert.match(answerText(us.pair, 0)[0], /^The model picked the other one/);
+  assert.equal(answerText(us.pair, 1)[0], "Yes, the right one.");
+  assert.equal(answerText(us.pair, 0)[0], "It’s the right one.");
+});
+
+test("the clues come before the guess, drawn and in the page", () => {
+  assert.deepEqual(clues(us.pair[1]), ["$31,250", "typical family income", "14% of households", "have no car"]);
+  for (const t of us.pair) assert.ok(html.toString().includes(clueText(t)), clueText(t));
+});
+
+test("income is the model's strongest clue, as the answer says", () => {
+  const shap = json("data/summary.json").global_shap;
+  assert.equal([...shap].sort((a, b) => b.total - a.total)[0].feature, "MedianFamilyIncome");
 });
 
 test("groups of one hundred come from the audit summary", () => {
