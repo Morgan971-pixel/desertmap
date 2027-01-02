@@ -312,6 +312,7 @@
           <p>Redlined areas became low-income areas, and low-income areas have poor food access. So the HOLC overlap might reflect income alone.</p>
           <p>The counterfactual test checks exactly that. For every held-out tract the model flags as a food desert, we set all five race and ethnicity shares to their held-out median and kept income, poverty rate and every other feature fixed. <strong><span data-bind="fairness.counterfactual_flip_rate">…</span> of those predictions flipped.</strong> If the pattern were only income geography, removing race shouldn't move individual predictions.</p>
           <p>Even if the pattern is income geography, that geography lines up with 90-year-old federal grading maps, and the explanation for that match is the redlining story.</p>
+          <p>The <span data-bind="holc.ratio">…</span>x gap counts any tract that touches a graded area, and it shrinks under a stricter rule: 1.27x when at least half of a tract's land was graded, and 1.10x at three quarters.</p>
           <h3>What we can and can't claim</h3>
           <p>This is observational work; it doesn't establish causation. What it shows: the pattern holds across four tests, racial composition carries signal beyond income and poverty, and that is reason enough to audit before any deployment that affects food access. Responsible deployment calls for disclosing the disparity, whether or not the causal question is settled.</p>
         </details>
