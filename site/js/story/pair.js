@@ -1,10 +1,10 @@
-// The opening guess: two Birmingham tracts cut out of the street sheet.
+// The opening pair: two Birmingham tracts cut out of the street sheet.
 import { ease, seg } from './timeline.js';
 import { HAND, INK, SHEET, WASH, hatching, layer, text } from './ink.js';
 
 const money = (x) => `$${Math.round(x).toLocaleString('en-US')}`;
 
-// What the reader gets to judge by, one short line each, drawn under the neighborhood.
+// The facts about a neighborhood, one short line each, drawn under it.
 export function clues({ income, nocar }) {
   return [money(income), 'typical family income', `${Math.round(nocar)}% of households`, 'have no car'];
 }
@@ -14,24 +14,14 @@ export function clueText(t) {
   return `${money(t.income)} typical family income, ${Math.round(t.nocar)}% of households have no car`;
 }
 
-export function answerText(pair, pick) {
-  const hit = pair.findIndex((t) => t.flag), side = ['left', 'right'][hit];
-  return [
-    pick === hit ? `Yes, the ${side} one.` : `It’s the ${side} one.`,
-    'Income is also the strongest clue our model uses. You will see this pair again later.',
-  ];
-}
-
-export function createGuess(city, pair) {
+export function createPair(city, pair) {
   const tracts = pair.map((p) => {
     const t = city.data.tracts.find((c) => c.id === p.id);
-    if (!t) throw new Error(`guess tract ${p.id} is not in ${city.data.city}`);
+    if (!t) throw new Error(`pair tract ${p.id} is not in ${city.data.city}`);
     return t;
   });
-  let v, slots, hatch, picked = null, at = 0;
+  let v, slots, hatch;
   return {
-    pick(i) { if (picked === null) at = performance.now(); picked = i; },
-    settling: () => picked !== null && performance.now() - at < 900,
     layout(view) {
       v = view; hatch = hatching(v); const { R, phone } = v;
       slots = tracts.map((t, i) => {
@@ -44,8 +34,9 @@ export function createGuess(city, pair) {
         return { c, box, s, t };
       });
     },
-    draw(cx, arrive) {
-      const done = picked === null ? 0 : ease(seg(performance.now() - at, 0, 900)), base = cx.globalAlpha;
+    // arrive: the two shapes slide in. mark: the food desert is hatched and both are named.
+    draw(cx, arrive, mark) {
+      const done = ease(mark), base = cx.globalAlpha;
       slots.forEach(({ c, box, s, t }, i) => {
         const q = ease(seg(arrive, i * 0.25, 0.7 + i * 0.25)), flag = pair[i].flag;
         cx.save(); cx.globalAlpha = base * q; cx.translate(0, (1 - q) * 40);
@@ -55,7 +46,6 @@ export function createGuess(city, pair) {
           cx.fillStyle = WASH.D; cx.globalCompositeOperation = 'multiply'; cx.fill(t.path, 'evenodd'); cx.globalCompositeOperation = 'source-over'; cx.fillStyle = hatch(s); cx.fill(t.path, 'evenodd'); cx.restore();
         }
         const y = box.y + box.h / 2 + t.b.h * s / 2 + (v.phone ? 20 : 34), size = v.phone ? 21 : 30;
-        cx.globalAlpha = base * q * (1 - done); text(cx, i ? 'right' : 'left', box.x + box.w / 2, y, size, { font: HAND });
         cx.globalAlpha = base * q * done; text(cx, flag ? 'food desert' : 'not a food desert', box.x + box.w / 2, y, size, { font: HAND });
         cx.globalAlpha = base * q;
         // The numbers are the larger lines; the words sit under them.

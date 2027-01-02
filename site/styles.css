@@ -41,10 +41,9 @@ b.a { --mark: var(--a); } b.b { --mark: var(--b); } b.c { --mark: var(--c); } b.
 .key { display: flex; align-items: center; gap: .6rem; font-size: .88em; }
 .hatch { flex: none; width: 2rem; height: 1.4rem; border: 1.5px solid var(--ink); background: repeating-linear-gradient(135deg, var(--ink) 0 1.5px, transparent 1.5px 5px); }
 
-.choices { display: flex; gap: .6rem; }
-.choices button, .towns button { flex: 1; min-height: 48px; padding: .4rem .5rem; border: 1.5px solid var(--ink); border-radius: 0; background: var(--sheet); color: var(--ink); font: inherit; font-size: .95em; cursor: pointer; }
-.choices button:hover, .towns button:hover, button[aria-pressed=true] { background: var(--ink); color: var(--sheet); }
-.choices button:active, .towns button:active { transform: translateY(1px); }
+.towns button { flex: 1; min-height: 48px; padding: .4rem .5rem; border: 1.5px solid var(--ink); border-radius: 0; background: var(--sheet); color: var(--ink); font: inherit; font-size: .95em; cursor: pointer; }
+.towns button:hover, button[aria-pressed=true] { background: var(--ink); color: var(--sheet); }
+.towns button:active { transform: translateY(1px); }
 
 .towns { display: grid; grid-template-columns: 1fr 1fr; gap: .6rem; }
 .caption h3 { font-size: 1.5em; }
@@ -111,7 +110,7 @@ input[type=range] { flex: 1; min-width: 0; min-height: 44px; accent-color: var(-
 /* ---------- impact, notes, footer */
 .plate ul:not(.features) { margin: .3rem 0 0; padding-left: 1.1rem; }
 .plate ul:not(.features) li { margin-top: .55rem; }
-#impact .grid { margin: 2.2rem 0 2.6rem; }
+#impact .wrap > ul { max-width: 40rem; margin: 1.2rem 0 2.6rem; }
 .disclosure { border-top: 1px solid var(--ink); }
 .disclosure:last-of-type { border-bottom: 1px solid var(--ink); }
 .disclosure summary { min-height: 56px; display: flex; align-items: center; justify-content: space-between; cursor: pointer; font: 400 1.5rem var(--display); list-style: none; }
@@ -129,7 +128,6 @@ code { font-size: .85em; overflow-wrap: anywhere; }
 @media (min-width: 768px) {
   .plate { padding: 6rem 0; }
   .grid-2 { grid-template-columns: 1fr 1fr; gap: 4.5rem; }
-  .without + .with { margin-top: 0; }
   .grid-5-4 { grid-template-columns: 5fr 4fr; gap: 4rem; }
   .perf-table { font-size: inherit; }
   .perf-table th, .perf-table td { padding-right: .9rem; }
