@@ -33,7 +33,7 @@
         <p>We trained a model to predict which neighborhoods are food deserts. Its predictions echo the redlining maps of the 1930s, which it never saw.</p>
       </div></div>
 
-      <div class="step" data-step="road"><div class="caption">
+      <div class="step held walk" data-step="road"><div class="caption">
         <h2>What is a food desert?</h2>
         <p>A food desert is a census tract with low income and low access to a grocery store. In a city, the nearest supermarket is more than 1 mile away. In the country, it is more than 10 miles away.</p>
       </div></div>
@@ -93,17 +93,43 @@
         <p>The model flags <span data-bind="holc.cd_rate">…</span> of tracts graded C or D. It flags <span data-bind="holc.ab_rate">…</span> of tracts graded A or B. That makes C and D tracts <strong><span data-bind="holc.ratio">…</span>x</strong> more likely to be flagged. The real gap in food deserts is <span data-bind="holc.label_ratio">…</span>x.</p>
         <p class="small">Birmingham shows it more sharply than most. In some cities, Baltimore among them, the pattern reverses.</p>
       </div></div>
-      <div class="step" data-step="alarms"><div class="caption">
+      <div class="step held" data-step="alarms"><div class="caption">
         <h3>Unequal mistakes</h3>
-        <p>The model wrongly flags tracts with the most Black residents at <span data-bind="fairness.fpr_disparity_q4_q1">…</span>x the rate of tracts with the fewest. (False positive rate, top vs bottom quartile.)</p>
+        <p>Take 100 neighborhoods that are not food deserts. Where the fewest Black residents live, the model wrongly flags 7 of them.</p>
+        <div id="guess-controls" hidden>
+          <p><label for="guess-n">How many does it wrongly flag where the most Black residents live?</label></p>
+          <p class="guess"><input type="range" id="guess-n" min="0" max="100" value="7"><output id="guess-out" for="guess-n">7</output></p>
+          <p class="act"><button type="button" id="guess-show">Show me</button></p>
+        </div>
+        <div id="guess-after" tabindex="-1">
+          <p><strong>The answer is 23.</strong> <span id="guess-said"></span></p>
+          <p>That is the number where the most Black residents live. The exact rate is <span data-bind="fairness.fpr_disparity_q4_q1">…</span>x the rate where the fewest live. <span class="small">(False positive rate, top vs bottom quartile.)</span></p>
+        </div>
       </div></div>
       <div class="step" data-step="missed"><div class="caption">
         <h3>Missed food deserts</h3>
         <p>In tracts with the most Asian residents, the model catches <span data-bind="fairness.recall_q4_asian">…</span> of real food deserts, against <span data-bind="fairness.recall_q1_asian">…</span> where Asian residents are fewest. The cause is unproven.</p>
       </div></div>
-      <div class="step" data-step="flips"><div class="caption">
+      <div class="step held" data-step="flips"><div class="caption">
         <h3>Change race, change the answer</h3>
-        <p>We set all five race and ethnicity shares to the held-out median. We kept everything else the same. Then <span data-bind="fairness.counterfactual_flip_rate">…</span> of food desert predictions flipped to “not a food desert.”</p>
+        <p id="flip-who">This is a real neighborhood in Birmingham. It was graded D in the 1930s. The model calls it a food desert.</p>
+        <p>We set its race and ethnicity numbers to the typical ones. Income and everything else stay the same.</p>
+        <div id="flip-controls" hidden>
+          <p class="act"><button type="button" id="flip-go">Change the numbers</button> <button type="button" id="flip-many" hidden>Test 100</button></p>
+          <p id="flip-say" aria-live="polite"></p>
+        </div>
+        <p class="small">We ran this test on all 2,697 neighborhoods the model flagged in its test data. The answer changed for <span data-bind="fairness.counterfactual_flip_rate">…</span> of them. We chose the Birmingham one because its answer changes. The others are random.</p>
+      </div></div>
+      <div class="step held" data-step="county"><div class="caption">
+        <h3>Find your county</h3>
+        <p>See what the model says about a place you know.</p>
+        <form id="county-form" hidden>
+          <p><label for="county-name">Type a county and pick it from the list.</label></p>
+          <p><input id="county-name" list="county-names" autocomplete="off" spellcheck="false" placeholder="Cook County, Illinois"><datalist id="county-names"></datalist></p>
+          <p class="act"><button type="submit">Show this county</button> <button type="button" id="county-any">Surprise me</button></p>
+        </form>
+        <p id="county-line" aria-live="polite"></p>
+        <p class="small">Most of these neighborhoods were in the model’s training data. It makes more mistakes on places it has never seen.</p>
       </div></div>
       <div class="step" data-step="lesson"><div class="caption">
         <blockquote>AI trained on present data inherits past policy. An audit is how you catch it.</blockquote>

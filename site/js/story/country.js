@@ -10,13 +10,13 @@ export function createCountry(us, buffer) {
   const states = outline(us.states), flagged = [];
   for (let i = 0; i < n; i++) if (raw[3 * i + 2] & 1) flagged.push(raw[3 * i], raw[3 * i + 1]);
 
-  let v, S, OX, OY, w, h, land, batches, hits;
+  let v, S, OX, OY, x0, y0, w, h, land, batches, hits;
 
   function layout(view) {
     v = view; const { R, phone } = v, pad = phone ? 10 : 26, label = phone ? 0 : 8;
     S = Math.min((R.w - 2 * pad) / us.w, (R.h - 2 * pad - label) / us.h);
     w = us.w * S + 2 * pad; h = us.h * S + 2 * pad;
-    const fx = R.x + (R.w - w) / 2, fy = R.y + (R.h - h) / 2; OX = fx + pad; OY = fy + pad;
+    const fx = R.x + (R.w - w) / 2, fy = R.y + (R.h - h) / 2; x0 = fx; y0 = fy; OX = fx + pad; OY = fy + pad;
     let x; [land, x] = layer(v);
     x.save(); x.translate(OX, OY); x.scale(S, S); x.lineJoin = 'round';
     x.fillStyle = 'rgba(255,250,236,.5)'; x.fill(states, 'evenodd'); x.strokeStyle = 'rgba(43,37,33,.45)'; x.lineWidth = (phone ? 0.5 : 0.8) / S; x.stroke(states); x.restore();
@@ -32,9 +32,10 @@ export function createCountry(us, buffer) {
 
   return {
     layout,
+    sheet: () => ({ x: x0, y: y0, w, h, OX, OY, S, states }),
     // s: { open, dots, only } each 0 to 1
     draw(cx, s) {
-      const { W, H, phone } = v, x0 = OX - (phone ? 10 : 26), y0 = OY - (phone ? 10 : 26), edge = x0 + w * ease(s.open);
+      const { W, H, phone } = v, edge = x0 + w * ease(s.open);
       if (s.open <= 0) return;
       cx.save(); const alpha = cx.globalAlpha;
       if (s.open < 1) { cx.beginPath(); cx.rect(0, 0, edge, H); cx.clip(); }

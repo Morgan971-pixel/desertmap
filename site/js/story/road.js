@@ -1,8 +1,18 @@
-// The walk to the grocery store, and one person in sixteen.
-import { ease, seg } from './timeline.js';
+// The walk to the grocery store with a counter for the distance, and one person in sixteen.
+import { ease, lerp, seg } from './timeline.js';
 import { HAND, INK, PAPER, RED, SHEET, WASH, layer, outline, rng, text, wobble } from './ink.js';
 
 const TONES = [WASH.A, WASH.B, WASH.C, WASH.D, '#cdb891'];
+
+// The first city mile takes most of the scroll. The country miles after it speed up.
+export const walked = (t) => (t <= 0.6 ? t / 0.6 : Math.min(10, 1 + 9 * ((t - 0.6) / 0.37) ** 2));
+
+// A mile takes about 20 minutes on foot.
+export function odometer(miles) {
+  const shown = miles.toFixed(miles < 1 ? 2 : 1), min = Math.round(shown * 20), h = Math.floor(min / 60), m = min % 60;
+  const time = [h && `${h} hour${h > 1 ? 's' : ''}`, (m || !h) && `${m} minute${m === 1 ? '' : 's'}`].filter(Boolean).join(' ');
+  return [`${shown} miles`, `${time} on foot, one way`];
+}
 
 export function createRoad() {
   let v, U, ground, mile, things, store, crowd;
@@ -71,18 +81,18 @@ export function createRoad() {
 
   function layout(view) {
     v = { ...view, unit: view.phone ? 0.6 : 1 }; const { R, H, phone } = v;
-    U = Math.min(R.w, R.h * 1.25); ground = phone ? R.y + R.h * 0.72 : H * 0.68; mile = U * 0.5;
+    U = Math.min(R.w, R.h * 1.25); ground = phone ? R.y + R.h * 0.72 : H * 0.68; mile = U * 2.4;
     const rand = rng(12); things = [];
     const put = (x, draw, o) => things.push({ x, draw, o });
     const start = U * 0.28; let x = 0;
-    for (let i = 0; i < 9; i++) {
+    for (let i = 0; x < start + mile * 1.5; i++) {
       const flat = i % 3 === 1, w = U * (0.1 + rand() * 0.045);
-      for (let n = 1; n < 4; n++) if (x + w * 1.1 > start + n * mile - U * 0.1 && x < start + n * mile + U * 0.1) x = start + n * mile + U * 0.1;
+      for (let n = 1; n < 3; n++) if (x + w * 1.1 > start + n * mile - U * 0.1 && x < start + n * mile + U * 0.1) x = start + n * mile + U * 0.1;
       put(x, house, { w, h: U * (flat ? 0.24 + rand() * 0.08 : 0.11 + rand() * 0.05), tone: TONES[(i * 2 + 1) % 5], seed: i * 20 + 1, tall: flat, flat });
       x += w * 1.24;
     }
     for (let n = 1; n <= 10; n++) put(start + n * mile, post, { n });
-    for (let i = 0; i < 26; i++) { const at = x + U * 0.05 + i * mile * 0.335; if ((at - start) % mile > mile * 0.24 && (at - start) % mile < mile * 0.8) { if (i % 6 === 4) put(at, house, { w: U * 0.13, h: U * 0.11, tone: TONES[i % 5], seed: 400 + i }); else put(at, tree, { h: U * (0.12 + rand() * 0.1), seed: i + 9 }); } }
+    for (let i = 0, at = x + U * 0.05; at < start + 9.95 * mile; i++, at += U * 0.168) { if ((at - start) % mile > U * 0.12 && (at - start) % mile < mile - U * 0.12) { if (i % 6 === 4) put(at, house, { w: U * 0.13, h: U * 0.11, tone: TONES[i % 5], seed: 400 + i }); else put(at, tree, { h: U * (0.12 + rand() * 0.1), seed: i + 9 }); } }
     store = start + 10 * mile + U * 0.34; put(store, grocery, {});
     crowd = Array.from({ length: 16 }, (_, i) => {
       const o = { tall: 0.8 + rand() * 0.22, skirt: (i * 7) % 5 < 2, seed: 70 + i, hair: (i * 5 + 2) % 4, lean: (rand() - 0.5) * 5, tone: TONES[i * 3 % 5] === WASH.D ? '#cdb891' : TONES[i * 3 % 5] };
@@ -98,7 +108,8 @@ export function createRoad() {
     draw(cx, s) {
       const { R, W, phone } = v, left = R.x, alpha = cx.globalAlpha * (1 - seg(s.people, 0, 0.25));
       if (alpha > 0) {
-        const walker = left + R.w * (phone ? 0.3 : 0.26), far = store - U * 0.12 - (walker - left), cam = far * s.walk;
+        const walker = left + R.w * (phone ? 0.3 : 0.26), miles = walked(s.walk), ten = U * 0.28 + miles * mile - (walker - left);
+        const cam = lerp(ten, store - U * 0.12 - (walker - left), seg(s.walk, 0.97, 1));
         cx.save(); cx.globalAlpha = alpha;
         cx.beginPath(); cx.rect(left - (phone ? 8 : 0), 0, W - left + 8, v.H); cx.clip();
         cx.strokeStyle = INK; cx.lineWidth = 2; cx.beginPath();
@@ -107,6 +118,8 @@ export function createRoad() {
         cx.beginPath(); cx.moveTo(left - 10, ground + U * 0.15); cx.lineTo(W, ground + U * 0.15); cx.stroke();
         for (const t of things) { const X = left + t.x - cam; if (X > left - U * 0.75 && X < W + U * 0.3) t.draw(cx, X, ground, t.o); }
         person(cx, walker, ground + U * 0.075, U * 0.125, { tone: RED, stride: cam / U * 42, seed: 5, hair: 2, skirt: true, load: s.walk > 0.985 });
+        const [distance, time] = odometer(miles), ox = left + R.w / 2, oy = R.y + (phone ? 26 : 90); cx.globalAlpha = alpha * seg(s.walk, 0, 0.04);
+        text(cx, distance, ox, oy, phone ? 40 : 84, { font: HAND }); text(cx, time, ox, oy + (phone ? 28 : 56), phone ? 16 : 26);
         cx.restore();
       }
       if (s.people > 0.15) { // sixteen people, one of them in a food desert
