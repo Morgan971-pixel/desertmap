@@ -1,7 +1,7 @@
-// Page controller: binds summary numbers, starts reveal, loads charts and map lazily.
+// Page controller: binds summary numbers, starts the story, loads charts and map lazily.
 // CDN libraries load on demand so text and numbers paint before any of them.
 import { VIEWS, tractId, fmtPct } from './model.js';
-import { initReveal } from './reveal.js';
+import { startStory } from './story/story.js';
 
 const CDN = {
   plotly: 'https://cdn.jsdelivr.net/npm/plotly.js-dist-min@2.35.2/plotly.min.js',
@@ -95,7 +95,7 @@ function get(obj, path) {
 
 function formatFor(key, value) {
   if (key === 'n_tracts' || key === 'n_mapped') {
-    return { text: value.toLocaleString('en-US'), count: value, decimals: 0, suffix: '' };
+    return value.toLocaleString('en-US');
   }
   if (
     key === 'food_desert_share' ||
@@ -110,10 +110,10 @@ function formatFor(key, value) {
     key === 'fairness.asian_q4_desert_rate'
   ) {
     const scaled = value * 100;
-    return { text: scaled.toFixed(1) + '%', count: +scaled.toFixed(1), decimals: 1, suffix: '%' };
+    return scaled.toFixed(1) + '%';
   }
   if (key === 'holc.ratio' || key === 'holc.ratio_test' || key === 'holc.label_ratio') {
-    return { text: value.toFixed(2), count: value, decimals: 2, suffix: '' };
+    return value.toFixed(2);
   }
   if (
     key === 'fairness.f1_delta_pts' ||
@@ -121,14 +121,14 @@ function formatFor(key, value) {
     key === 'fairness.fpr_disparity_q4_q1_asian' ||
     key === 'fairness.asian_q4_min_pct'
   ) {
-    return { text: value.toFixed(1), count: value, decimals: 1, suffix: '' };
+    return value.toFixed(1);
   }
   if (
     key.startsWith('metrics.') ||
     key === 'fairness.f1_full' ||
     key === 'fairness.f1_race_removed'
   ) {
-    return { text: value.toFixed(3), count: value, decimals: 3, suffix: '' };
+    return value.toFixed(3);
   }
   return null;
 }
@@ -148,12 +148,7 @@ function bindAll(summary) {
       }
       return;
     }
-    el.textContent = fmt.text;
-    if (el.classList.contains('counter')) {
-      el.dataset.count = String(fmt.count);
-      el.dataset.decimals = String(fmt.decimals);
-      el.dataset.suffix = fmt.suffix;
-    }
+    el.textContent = fmt;
   });
 }
 
@@ -254,18 +249,13 @@ async function renderChart(slot, render, retryFn, label) {
 
 function setupLazyCharts(summary) {
   const shapEl = $('chart-global-shap');
-  const holcEl = $('chart-holc');
   if (!summary) {
     slotMessage(shapEl, 'Chart unavailable.');
-    slotMessage(holcEl, 'Chart unavailable.');
     return;
   }
   const drawShap = () =>
     renderChart(shapEl, (c, el) => c.renderGlobalShap(el, summary.global_shap), drawShap);
-  const drawHolc = () =>
-    renderChart(holcEl, (c, el) => c.renderHolc(el, summary.holc), drawHolc);
   whenNear(shapEl, drawShap);
-  whenNear(holcEl, drawHolc);
 }
 
 // ---------- Filters ----------
@@ -472,22 +462,19 @@ async function loadMap() {
 // ---------- Boot ----------
 
 async function main() {
+  wireFilters();
+  whenNear($('map'), loadMap); // before the summary fetch, so a hung summary cannot block it
   try {
-    wireFilters();
-    whenNear($('map'), loadMap); // before the summary fetch, so a hung summary cannot block it
-    try {
-      summaryData = await loadSummary();
-      bindAll(summaryData);
-    } catch (e) {
-      console.warn('summary.json unavailable:', e);
-      summaryData = null;
-      markAllUnavailable();
-    }
-    setupLazyCharts(summaryData);
-  } finally {
-    initReveal(document);
-    clearTimeout(window.__dmRevealFailsafe);
+    summaryData = await loadSummary();
+    bindAll(summaryData);
+  } catch (e) {
+    console.warn('summary.json unavailable:', e);
+    summaryData = null;
+    markAllUnavailable();
   }
+  setupLazyCharts(summaryData);
+  // The captions carry the whole story, so the page still reads if the drawings fail.
+  if (summaryData) await startStory($('story'), summaryData).catch((e) => console.warn('story drawings unavailable:', e));
 }
 
 main().catch((e) => console.error('DesertMap boot error:', e));

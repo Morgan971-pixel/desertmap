@@ -10,8 +10,8 @@ test("true positives", () => assert.deepEqual(filterIndices(t, "tp", 0), [1, 3])
 test("false positives", () => assert.deepEqual(filterIndices(t, "fp", 0), [2]));
 test("unknown view throws", () => assert.throws(() => filterIndices(t, "nope", 0)));
 test("color ramp endpoints", () => {
-  assert.deepEqual(probToColor(0), [49, 160, 208, 200]);
-  assert.deepEqual(probToColor(1), [214, 39, 40, 200]);
+  assert.deepEqual(probToColor(0), [63, 127, 147, 200]);
+  assert.deepEqual(probToColor(1), [200, 80, 63, 200]);
 });
 test("tract id zero-pads to 11 digits", () => assert.equal(tractId(1001020100), "01001020100"));
 test("fmtPct handles null", () => {
@@ -51,4 +51,4 @@ test("fmtPct non-finite and zero", () => {
   assert.equal(fmtPct(undefined), "n/a");
   assert.equal(fmtPct(Infinity), "n/a");
 });
-test("color ramp interior", () => assert.deepEqual(probToColor(0.5), [132, 100, 124, 200]));
+test("color ramp interior", () => assert.deepEqual(probToColor(0.5), [132, 104, 105, 200]));

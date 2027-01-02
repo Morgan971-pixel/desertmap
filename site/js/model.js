@@ -22,9 +22,9 @@ export function filterIndices(t, view, minProb) {
 
 export function probToColor(p) {
   return [
-    Math.round(49 + p * (214 - 49)),
-    Math.round(160 + p * (39 - 160)),
-    Math.round(208 + p * (40 - 208)),
+    Math.round(63 + p * (200 - 63)),
+    Math.round(127 + p * (80 - 127)),
+    Math.round(147 + p * (63 - 147)),
     200,
   ];
 }

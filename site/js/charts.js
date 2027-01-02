@@ -1,24 +1,23 @@
 // charts.js - Plotly chart specs and renderers for the static site.
 //
-// Design: each chart has a pure spec builder (globalShapSpec, holcSpec,
-// tractShapSpec) that returns a plain { data, layout, config } object and
+// Design: each chart has a pure spec builder (globalShapSpec, tractShapSpec) that returns a plain { data, layout, config } object and
 // touches no DOM, no Plotly, and no browser globals, so this module can be
-// imported in Node for unit tests. The three thin renderers at the bottom
+// imported in Node for unit tests. The two thin renderers at the bottom
 // are the only functions that touch the browser; they look up Plotly lazily
 // via globalThis at call time, never at module-evaluation time.
 
-const FONT_STACK = 'Inter, system-ui, sans-serif';
+const FONT_STACK = "'Sorts Mill Goudy', Georgia, serif";
 
 function baseLayout(narrow) {
   return {
     paper_bgcolor: 'rgba(0,0,0,0)',
     plot_bgcolor: 'rgba(0,0,0,0)',
-    font: { family: FONT_STACK, color: '#e6edf3', size: narrow ? 11 : 12 },
+    font: { family: FONT_STACK, color: '#2b2521', size: narrow ? 14 : 15 },
     showlegend: false,
     hoverlabel: {
-      bgcolor: '#0d1117',
-      bordercolor: '#30363d',
-      font: { color: '#e6edf3', family: FONT_STACK },
+      bgcolor: '#f8f1e0',
+      bordercolor: '#2b2521',
+      font: { color: '#2b2521', family: FONT_STACK },
     },
   };
 }
@@ -49,8 +48,8 @@ export function fmtShap(v) {
 }
 
 function shapColor(v) {
-  if (Math.abs(v) < SHAP_EPS) return '#8b949e';
-  return v > 0 ? '#ef4444' : '#3b82f6';
+  if (Math.abs(v) < SHAP_EPS) return '#5b4f45';
+  return v > 0 ? '#c8503f' : '#3f7f93';
 }
 
 export function globalShapSpec(rows, { narrow = false } = {}) {
@@ -75,7 +74,7 @@ export function globalShapSpec(rows, { narrow = false } = {}) {
   const colors = totals.map((t) => {
     // Floor of 0.55 keeps the faintest bar at 3:1 non-text contrast on the card.
     const a = Math.round((0.55 + (0.45 * t) / maxTotal) * 1000) / 1000;
-    return 'rgba(249,115,22,' + a + ')';
+    return 'rgba(200,80,63,' + a + ')';
   });
   const data = [{
     type: 'bar',
@@ -85,18 +84,18 @@ export function globalShapSpec(rows, { narrow = false } = {}) {
     marker: { color: colors },
     text: totals.map((t) => (t / 1000).toFixed(1) + 'k'),
     textposition: 'outside',
-    textfont: { color: '#8b949e', size: narrow ? 10 : 11 },
+    textfont: { color: '#5b4f45', size: narrow ? 13 : 14 },
     cliponaxis: false,
     hovertemplate: '%{y}: %{x:,.0f}<extra></extra>',
   }];
   const layout = {
     ...baseLayout(narrow),
-    height: narrow ? 380 : 340,
+    height: narrow ? 460 : 420,
     margin: narrow ? { l: 8, r: 44, t: 8, b: 36 } : { l: 8, r: 60, t: 10, b: 40 },
     xaxis: {
-      title: { text: 'Cumulative |SHAP| across all tracts', font: { size: narrow ? 11 : 12, color: '#8b949e' } },
+      title: { text: 'Cumulative |SHAP| across all tracts', font: { size: narrow ? 13 : 14, color: '#5b4f45' } },
       showticklabels: false,
-      gridcolor: '#21262d',
+      gridcolor: '#d3c4a6',
       zeroline: false,
       range: [0, maxTotal * (narrow ? 1.25 : 1.18)],
       fixedrange: true,
@@ -104,81 +103,10 @@ export function globalShapSpec(rows, { narrow = false } = {}) {
     yaxis: {
       autorange: 'reversed',
       automargin: true,
-      tickfont: { size: narrow ? 10 : 12, color: '#e6edf3' },
+      tickfont: { size: narrow ? 13 : 15, color: '#2b2521' },
       fixedrange: true,
     },
     bargap: 0.3,
-  };
-  return { data, layout, config: baseConfig() };
-}
-
-export function holcSpec(holc, { narrow = false } = {}) {
-  if (!holc || typeof holc !== 'object') {
-    throw new Error('holcSpec: holc must be an object');
-  }
-  const grades = ['A', 'B', 'C', 'D'];
-  if (!holc.rates || typeof holc.rates !== 'object') {
-    throw new Error('holcSpec: rates must be an object with A, B, C, D');
-  }
-  const rates = grades.map((g) => {
-    const r = holc.rates[g];
-    if (!isFiniteNumber(r) || r < 0 || r > 1) {
-      throw new Error('holcSpec: rates.' + g + ' must be a finite number in [0, 1]');
-    }
-    return r;
-  });
-  for (const key of ['cd_rate', 'ab_rate']) {
-    if (!isFiniteNumber(holc[key]) || holc[key] < 0 || holc[key] > 1) {
-      throw new Error('holcSpec: ' + key + ' must be a finite number in [0, 1]');
-    }
-  }
-  // All-zero rates would give a [0, 0] axis; fall back to a 0-130% frame.
-  const maxRate = Math.max(...rates) || 1;
-  const data = [{
-    type: 'bar',
-    x: grades,
-    y: rates.map((r) => r * 100),
-    marker: { color: ['#22c55e', '#3b82f6', '#f59e0b', '#ef4444'] },
-    text: rates.map((r) => (r * 100).toFixed(1) + '%'),
-    textposition: 'outside',
-    textfont: { color: '#e6edf3', size: narrow ? 12 : 13 },
-    cliponaxis: false,
-    width: 0.55,
-    hovertemplate: 'Grade %{x}: %{y:.1f}%<extra></extra>',
-  }];
-  const layout = {
-    ...baseLayout(narrow),
-    height: 360,
-    margin: narrow ? { l: 44, r: 8, t: 16, b: 52 } : { l: 60, r: 20, t: 24, b: 56 },
-    xaxis: {
-      title: { text: 'HOLC grade (A = best, D = hazardous)', font: { size: narrow ? 11 : 12, color: '#8b949e' } },
-      tickfont: { size: 14, color: '#e6edf3' },
-      gridcolor: '#21262d',
-      fixedrange: true,
-    },
-    yaxis: {
-      title: { text: '% predicted food desert', font: { size: narrow ? 11 : 12, color: '#8b949e' } },
-      ticksuffix: '%',
-      range: [0, maxRate * 130],
-      gridcolor: '#21262d',
-      tickfont: { color: '#8b949e', size: narrow ? 10 : 11 },
-      fixedrange: true,
-    },
-    annotations: [{
-      // Pooled C+D and A+B rates from the export, never an average of grade rates.
-      text: '<b>C+D tracts: ' + (holc.cd_rate * 100).toFixed(1) + '%</b><br>vs A+B tracts: ' + (holc.ab_rate * 100).toFixed(1) + '%',
-      x: 1.5,
-      y: maxRate * 120,
-      xref: 'x',
-      yref: 'y',
-      showarrow: false,
-      font: { color: '#f87171', size: narrow ? 10 : 11 },
-      align: 'center',
-      bgcolor: 'rgba(239,68,68,0.1)',
-      bordercolor: '#ef4444',
-      borderwidth: 1,
-      borderpad: narrow ? 4 : 6,
-    }],
   };
   return { data, layout, config: baseConfig() };
 }
@@ -215,7 +143,7 @@ export function tractShapSpec(entries, { narrow = false } = {}) {
     marker: { color: values.map(shapColor) },
     text: values.map(fmtShap),
     textposition: 'outside',
-    textfont: { color: '#e6edf3', size: narrow ? 10 : 11 },
+    textfont: { color: '#2b2521', size: narrow ? 13 : 14 },
     cliponaxis: false,
     hovertemplate: '%{customdata}: %{text}<extra></extra>',
   }];
@@ -224,10 +152,10 @@ export function tractShapSpec(entries, { narrow = false } = {}) {
     height: 185,
     margin: narrow ? { l: 4, r: 8, t: 6, b: 34 } : { l: 4, r: 16, t: 8, b: 36 },
     xaxis: {
-      title: { text: 'SHAP value', font: { size: 11, color: '#8b949e' } },
-      gridcolor: '#21262d',
+      title: { text: 'SHAP value', font: { size: 14, color: '#5b4f45' } },
+      gridcolor: '#d3c4a6',
       zeroline: false,
-      tickfont: { color: '#8b949e', size: 10 },
+      tickfont: { color: '#5b4f45', size: 13 },
       fixedrange: true,
       range,
     },
@@ -237,13 +165,13 @@ export function tractShapSpec(entries, { narrow = false } = {}) {
       tickmode: 'array',
       tickvals: positions,
       ticktext: labels,
-      tickfont: { size: narrow ? 10 : 11, color: '#e6edf3' },
+      tickfont: { size: narrow ? 13 : 15, color: '#2b2521' },
       fixedrange: true,
       zeroline: false,
       showgrid: false,
     },
     bargap: 0.35,
-    shapes: [{ type: 'line', xref: 'x', yref: 'paper', x0: 0, x1: 0, y0: 0, y1: 1, line: { color: '#484f58', width: 1 } }],
+    shapes: [{ type: 'line', xref: 'x', yref: 'paper', x0: 0, x1: 0, y0: 0, y1: 1, line: { color: '#2b2521', width: 1 } }],
   };
   return { data, layout, config: baseConfig() };
 }
@@ -257,5 +185,4 @@ function render(el, build, input) {
 }
 
 export function renderGlobalShap(el, rows) { return render(el, globalShapSpec, rows); }
-export function renderHolc(el, holc) { return render(el, holcSpec, holc); }
 export function renderTractShap(el, entries) { return render(el, tractShapSpec, entries); }
