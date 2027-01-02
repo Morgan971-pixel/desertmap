@@ -1,18 +1,18 @@
 // MapLibre base map with a deck.gl overlay drawing every census tract as a dot.
 import { filterIndices, probToColor, tractId } from './model.js';
 
-const STYLE_URL = 'https://basemaps.cartocdn.com/gl/dark-matter-gl-style/style.json';
+const STYLE_URL = 'https://basemaps.cartocdn.com/gl/positron-gl-style/style.json';
 const LOAD_TIMEOUT_MS = 20000;
 const FIRST_RENDER_TIMEOUT_MS = 5000;
 
 const TOOLTIP_STYLE = {
-  backgroundColor: '#161b22',
-  color: '#e6edf3',
-  border: '1px solid #30363d',
-  borderRadius: '8px',
+  backgroundColor: '#f8f1e0',
+  color: '#2b2521',
+  border: '1.5px solid #2b2521',
+  borderRadius: '0',
   padding: '8px 10px',
-  fontSize: '12px',
-  lineHeight: '1.45',
+  font: "16px 'Sorts Mill Goudy', Georgia, serif",
+  lineHeight: '1.3',
   maxWidth: '260px',
 };
 
@@ -153,7 +153,7 @@ export async function initMap(container, tracts, onSelect) {
           radiusMaxPixels: 9,
           pickable: true,
           autoHighlight: canHover,
-          highlightColor: [255, 190, 120, 220],
+          highlightColor: [43, 37, 33, 230],
           updateTriggers: { getPosition: version, getFillColor: version },
         }),
         new deck.ScatterplotLayer({
@@ -165,7 +165,7 @@ export async function initMap(container, tracts, onSelect) {
           radiusMinPixels: 7,
           stroked: true,
           filled: false,
-          getLineColor: [255, 140, 0, 255],
+          getLineColor: [43, 37, 33, 255],
           lineWidthUnits: 'pixels',
           getLineWidth: 2,
           lineWidthMinPixels: 2,

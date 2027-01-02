@@ -126,6 +126,7 @@ code { font-size: .85em; overflow-wrap: anywhere; }
 @media (min-width: 768px) {
   .plate { padding: 6rem 0; }
   .grid-2 { grid-template-columns: 1fr 1fr; gap: 4.5rem; }
+  .without + .with { margin-top: 0; }
   .grid-5-4 { grid-template-columns: 5fr 4fr; gap: 4rem; }
   .controls { grid-template-columns: 20rem 1fr; gap: 2.5rem; }
   .map-wrap { height: 600px; }

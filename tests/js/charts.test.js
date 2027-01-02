@@ -3,11 +3,9 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import {
   globalShapSpec,
-  holcSpec,
   tractShapSpec,
   fmtShap,
   renderGlobalShap,
-  renderHolc,
   renderTractShap,
 } from "../../site/js/charts.js";
 
@@ -35,7 +33,7 @@ test("fresh import with window undefined does not throw", async () => {
   try {
     assert.equal(typeof globalThis.window, "undefined");
     const mod = await import(`../../site/js/charts.js?fresh=${Date.now()}`);
-    assert.equal(typeof mod.renderHolc, "function");
+    assert.equal(typeof mod.renderGlobalShap, "function");
   } finally {
     if (saved !== undefined) globalThis.window = saved;
   }
@@ -56,9 +54,9 @@ test("global SHAP: alpha formula endpoints", () => {
   const { data } = globalShapSpec(rows);
   const trace = data[0];
   const colorFor = (label) => trace.marker.color[trace.y.findIndex((y) => plainText(y) === label)];
-  assert.equal(colorFor("Alpha"), "rgba(249,115,22,1)");
-  assert.equal(colorFor("Beta"), "rgba(249,115,22,0.775)");
-  assert.equal(colorFor("Gamma"), "rgba(249,115,22,0.55)");
+  assert.equal(colorFor("Alpha"), "rgba(200,80,63,1)");
+  assert.equal(colorFor("Beta"), "rgba(200,80,63,0.775)");
+  assert.equal(colorFor("Gamma"), "rgba(200,80,63,0.55)");
 });
 
 test("global SHAP: text and colors stay aligned with x after sorting", () => {
@@ -97,57 +95,6 @@ test("global SHAP: narrow mode shrinks right margin below 160", () => {
   assert.ok(narrow.margin.r <= wide.margin.r);
 });
 
-test("HOLC: grades, colors, rates and text", () => {
-  const { data } = holcSpec(summary.holc);
-  const trace = data[0];
-  assert.deepEqual(trace.x, ["A", "B", "C", "D"]);
-  assert.deepEqual(trace.marker.color, ["#22c55e", "#3b82f6", "#f59e0b", "#ef4444"]);
-  const r = summary.holc.rates;
-  assert.deepEqual(trace.y, [r.A * 100, r.B * 100, r.C * 100, r.D * 100]);
-  assert.deepEqual(trace.text, ["A", "B", "C", "D"].map((g) => `${(r[g] * 100).toFixed(1)}%`));
-  assert.equal(trace.textposition, "outside");
-});
-
-test("HOLC: axes", () => {
-  const { layout } = holcSpec(summary.holc);
-  const ytitle = layout.yaxis.title.text ?? layout.yaxis.title;
-  const xtitle = layout.xaxis.title.text ?? layout.xaxis.title;
-  assert.equal(ytitle, "% predicted food desert");
-  assert.equal(xtitle, "HOLC grade (A = best, D = hazardous)");
-  assert.equal(layout.yaxis.ticksuffix, "%");
-  assert.equal(layout.yaxis.range[0], 0);
-  assert.ok(Math.abs(layout.yaxis.range[1] - summary.holc.rates.D * 130) < 1e-9);
-});
-
-test("HOLC: all-zero rates still give a usable y range", () => {
-  const zero = { rates: { A: 0, B: 0, C: 0, D: 0 }, cd_rate: 0, ab_rate: 0 };
-  const { layout } = holcSpec(zero);
-  assert.deepEqual(layout.yaxis.range, [0, 130]);
-  assert.ok(layout.annotations[0].y > 0);
-});
-
-test("HOLC: annotation uses pooled cd_rate/ab_rate exactly", () => {
-  const { layout } = holcSpec(summary.holc);
-  assert.equal(layout.annotations.length, 1);
-  const pct = (v) => `${(v * 100).toFixed(1)}%`;
-  assert.equal(
-    layout.annotations[0].text,
-    `<b>C+D tracts: ${pct(summary.holc.cd_rate)}</b><br>vs A+B tracts: ${pct(summary.holc.ab_rate)}`
-  );
-  // Pooled rates come straight from the export; the renderer never averages grade rates.
-  const fake = { ...summary.holc, cd_rate: 0.5, ab_rate: 0.25 };
-  assert.equal(
-    holcSpec(fake).layout.annotations[0].text,
-    "<b>C+D tracts: 50.0%</b><br>vs A+B tracts: 25.0%"
-  );
-});
-
-test("HOLC: narrow mode reduces margins", () => {
-  const wide = holcSpec(summary.holc, { narrow: false }).layout.margin;
-  const narrow = holcSpec(summary.holc, { narrow: true }).layout.margin;
-  assert.ok(narrow.l + narrow.r <= wide.l + wide.r);
-});
-
 test("tract SHAP: order preserved top to bottom", () => {
   const { data, layout } = tractShapSpec(entries);
   const trace = data[0];
@@ -179,7 +126,7 @@ test("tract SHAP: sign colors and signed text, near-zero is neutral", () => {
   ]);
   const trace = data[0];
   assert.deepEqual(trace.marker.color, [
-    "#ef4444", "#3b82f6", "#ef4444", "#8b949e", "#8b949e", "#8b949e",
+    "#c8503f", "#3f7f93", "#c8503f", "#5b4f45", "#5b4f45", "#5b4f45",
   ]);
   assert.deepEqual(trace.text, ["+0.123", "-0.045", "+0.010", "0.000", "0.000", "0.000"]);
 });
@@ -196,7 +143,7 @@ test("tract SHAP: vertical zero line", () => {
   const { layout } = tractShapSpec(entries);
   const line = layout.shapes.find((s) => s.type === "line" && s.x0 === 0 && s.x1 === 0);
   assert.ok(line, "zero line shape present");
-  assert.equal(line.line.color, "#484f58");
+  assert.equal(line.line.color, "#2b2521");
 });
 
 test("tract SHAP: x range includes 0 for one-signed inputs", () => {
@@ -217,12 +164,11 @@ test("tract SHAP: narrow mode reduces margins", () => {
 });
 
 test("heights and shared styling", () => {
-  assert.equal(globalShapSpec(rows).layout.height, 340);
-  assert.equal(holcSpec(summary.holc).layout.height, 360);
+  assert.equal(globalShapSpec(rows).layout.height, 420);
   assert.equal(tractShapSpec(entries).layout.height, 185);
-  for (const { layout } of [globalShapSpec(rows), holcSpec(summary.holc), tractShapSpec(entries)]) {
-    assert.equal(layout.font.color, "#e6edf3");
-    assert.match(layout.font.family, /Inter/);
+  for (const { layout } of [globalShapSpec(rows), tractShapSpec(entries)]) {
+    assert.equal(layout.font.color, "#2b2521");
+    assert.match(layout.font.family, /Goudy/);
     assert.equal(layout.showlegend, false);
   }
 });
@@ -231,9 +177,6 @@ test("builders throw on empty or malformed input", () => {
   assert.throws(() => globalShapSpec([]), Error);
   assert.throws(() => globalShapSpec(null), Error);
   assert.throws(() => globalShapSpec([{ label: "x", total: NaN }]), Error);
-  assert.throws(() => holcSpec(null), Error);
-  assert.throws(() => holcSpec({ rates: { A: 0.1 }, cd_rate: 0.2, ab_rate: 0.1 }), Error);
-  assert.throws(() => holcSpec({ ...summary.holc, cd_rate: undefined }), Error);
   assert.throws(() => tractShapSpec([]), Error);
   assert.throws(() => tractShapSpec(undefined), Error);
   assert.throws(() => tractShapSpec([{ label: "x", value: "abc" }]), Error);
@@ -271,17 +214,15 @@ test("renderers pass narrow for clientWidth 500 and wide for 800 or 0", () =>
     assert.deepEqual(calls[0].layout.margin, narrowWrapped);
     assert.deepEqual(calls[1].layout.margin, wide);
     assert.deepEqual(calls[2].layout.margin, wide);
-    await renderHolc({ clientWidth: 500 }, summary.holc);
-    assert.deepEqual(calls[3].layout.margin, holcSpec(summary.holc, { narrow: true }).layout.margin);
     await renderTractShap({ clientWidth: 800 }, entries);
-    assert.deepEqual(calls[4].layout.margin, tractShapSpec(entries).layout.margin);
-    assert.deepEqual(calls[4].config, { displayModeBar: false, responsive: true, staticPlot: false });
+    assert.deepEqual(calls[3].layout.margin, tractShapSpec(entries).layout.margin);
+    assert.deepEqual(calls[3].config, { displayModeBar: false, responsive: true, staticPlot: false });
   }));
 
 test("renderers return the newPlot promise", () =>
   withFakePlotly(async () => {
     const el = { clientWidth: 700 };
-    const p = renderHolc(el, summary.holc);
+    const p = renderGlobalShap(el, summary.global_shap);
     assert.ok(p instanceof Promise);
     assert.equal(await p, el);
   }));
@@ -290,7 +231,7 @@ test("renderers throw when Plotly is missing or input is bad", async () => {
   const saved = globalThis.window;
   try {
     delete globalThis.window;
-    assert.throws(() => renderHolc({ clientWidth: 700 }, summary.holc), /Plotly/);
+    assert.throws(() => renderTractShap({ clientWidth: 700 }, entries), /Plotly/);
     globalThis.window = {};
     assert.throws(() => renderGlobalShap({ clientWidth: 700 }, summary.global_shap), /Plotly/);
   } finally {
@@ -299,7 +240,7 @@ test("renderers throw when Plotly is missing or input is bad", async () => {
   }
   await withFakePlotly(async (calls) => {
     assert.throws(() => renderTractShap({ clientWidth: 700 }, []), /tractShapSpec/);
-    assert.throws(() => renderHolc(null, summary.holc), /element/);
+    assert.throws(() => renderGlobalShap(null, summary.global_shap), /element/);
     assert.equal(calls.length, 0);
   });
 });
