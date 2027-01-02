@@ -18,7 +18,7 @@ export function answerText(pair, pick) {
   const hit = pair.findIndex((t) => t.flag), side = ['left', 'right'][hit];
   return [
     pick === hit ? `Yes, the ${side} one.` : `It’s the ${side} one.`,
-    'Income is the strongest clue our model uses too. Remember this pair: they come back later.',
+    'Income is also the strongest clue our model uses. You will see this pair again later.',
   ];
 }
 

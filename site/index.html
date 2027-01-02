@@ -4,10 +4,10 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>DesertMap</title>
-  <meta name="description" content="A Random Forest predicts USDA food deserts across U.S. census tracts, and an audit shows it reproduces 1930s redlining maps it never saw.">
+  <meta name="description" content="This model predicts food deserts from census data. Its predictions echo 1930s redlining maps it never saw.">
   <meta property="og:type" content="website">
   <meta property="og:title" content="DesertMap">
-  <meta property="og:description" content="A Random Forest predicts USDA food deserts across U.S. census tracts, and an audit shows it reproduces 1930s redlining maps it never saw.">
+  <meta property="og:description" content="This model predicts food deserts from census data. Its predictions echo 1930s redlining maps it never saw.">
   <link rel="canonical" href="https://desertmap.vercel.app/">
   <meta property="og:url" content="https://desertmap.vercel.app/">
   <meta property="og:image" content="https://desertmap.vercel.app/og.png">
@@ -35,7 +35,7 @@
 
       <div class="step" data-step="road"><div class="caption">
         <h2>What is a food desert?</h2>
-        <p>A census tract where residents have low income and low access to a grocery store: the nearest supermarket is more than 1 mile away in an urban area, or more than 10 miles in a rural one.</p>
+        <p>A food desert is a census tract with low income and low access to a grocery store. In a city, the nearest supermarket is more than 1 mile away. In the country, it is more than 10 miles away.</p>
       </div></div>
       <div class="step" data-step="health"><div class="caption">
         <p>Food deserts are linked to higher rates of obesity, type 2 diabetes and cardiovascular disease. They cluster in communities that faced decades of disinvestment and discrimination.</p>
@@ -54,12 +54,11 @@
         <p>We trained a model to predict which tracts qualify, then audited it for racial bias four ways.</p>
       </div></div>
       <div class="step" data-step="predicted"><div class="caption">
-        <p>These are the tracts it calls food deserts: <strong><span id="flag-count">…</span></strong> in all.</p>
-        <p class="small">The USDA counts <span id="real-count">…</span>, or <span data-bind="food_desert_share">…</span> of tracts.</p>
-        <p>So it flags too many. Next question: who gets flagged by mistake?</p>
+        <p>The model calls <strong><span id="flag-count">…</span></strong> tracts food deserts. The USDA counts <span id="real-count">…</span>, or <span data-bind="food_desert_share">…</span> of tracts.</p>
+        <p>The model flags too many. We wanted to know who gets flagged by mistake.</p>
       </div></div>
       <div class="step" data-step="dive"><div class="caption">
-        <p>Zoom in on one city: Birmingham, Alabama.</p>
+        <p>Now we zoom in on Birmingham, Alabama.</p>
       </div></div>
 
       <div class="step" data-step="holc"><div class="caption">
@@ -88,11 +87,11 @@
       </div></div>
       <div class="step" data-step="count"><div class="caption">
         <p id="count-line" aria-live="polite"></p>
-        <p>See another city:</p>
+        <p>You can also look at another city.</p>
         <p class="towns"><button type="button" data-town="birmingham" aria-pressed="true">Birmingham</button><button type="button" data-town="louisville">Louisville</button><button type="button" data-town="nashville">Nashville</button><button type="button" data-town="baltimore">Baltimore</button></p>
       </div></div>
       <div class="step" data-step="nation"><div class="caption">
-        <p>Across every graded city, tracts graded C or D are <strong><span data-bind="holc.ratio">…</span>x</strong> more likely to be predicted food deserts than tracts graded A or B (<span data-bind="holc.cd_rate">…</span> vs <span data-bind="holc.ab_rate">…</span>). Actual food desert rates: <span data-bind="holc.label_ratio">…</span>x, so the model tracks a real gap.</p>
+        <p>The model flags <span data-bind="holc.cd_rate">…</span> of tracts graded C or D. It flags <span data-bind="holc.ab_rate">…</span> of tracts graded A or B. That makes C and D tracts <strong><span data-bind="holc.ratio">…</span>x</strong> more likely to be flagged. The real gap in food deserts is <span data-bind="holc.label_ratio">…</span>x.</p>
         <p class="small">Birmingham shows it more sharply than most. In some cities, Baltimore among them, the pattern reverses.</p>
       </div></div>
       <div class="step" data-step="alarms"><div class="caption">
@@ -264,7 +263,7 @@
     <section class="plate" id="impact" aria-labelledby="impact-heading">
       <div class="wrap">
         <h2 id="impact-heading">What auditing changes</h2>
-        <p class="prose">An F1 of <span data-bind="metrics.random_forest.f1">…</span> looks fine in aggregate. The audit shows what that number hides. The errors cluster by race: false alarms in the most Black tracts, missed food deserts in the most Asian ones.</p>
+        <p class="prose">An F1 of <span data-bind="metrics.random_forest.f1">…</span> looks fine overall. The audit shows that the errors cluster by race. The most Black tracts get more false alarms. The most Asian tracts have more missed food deserts.</p>
         <div class="grid grid-2">
           <div class="block without">
             <h3 class="label">Without auditing</h3>
@@ -292,33 +291,33 @@
           <summary>Methodology</summary>
           <dl>
             <dt>Data</dt>
-            <dd>USDA Food Access Research Atlas 2019: <span data-bind="n_tracts">…</span> census tracts, national scope.</dd>
+            <dd>The data is the USDA Food Access Research Atlas 2019. It covers <span data-bind="n_tracts">…</span> census tracts across the country.</dd>
             <dt>Target</dt>
-            <dd><code>LILATracts_1And10</code>, the federal food desert definition: low income and low access at 1 mile (urban) or 10 miles (rural).</dd>
+            <dd><code>LILATracts_1And10</code>, the federal definition of a food desert. It means low income and low access. Low access starts at 1 mile in urban areas and 10 miles in rural ones.</dd>
             <dt>Split</dt>
-            <dd>80% training (58,024 tracts), 20% holdout (14,507 tracts), stratified by target, random seed 42.</dd>
+            <dd>We trained on 80% of tracts (58,024). We held out 20% (14,507). The split was stratified by target with random seed 42.</dd>
             <dt>Model</dt>
-            <dd>Random Forest tuned by 3-fold grid search on F1: 100 trees, max depth 20, min split 5, class-balanced weights for the roughly 7:1 imbalance.</dd>
+            <dd>We tuned a Random Forest by 3-fold grid search on F1. It has 100 trees, a max depth of 20 and a min split of 5. Class-balanced weights handle the roughly 7:1 imbalance.</dd>
             <dt>SHAP</dt>
             <dd>TreeSHAP (path-dependent) on every tract. Each tract's values plus the base rate add up to its predicted probability.</dd>
             <dt>HOLC crosswalk</dt>
-            <dd>Mapping Inequality v3 (Nelson et al., 2023), spatially joined to 2010 tract boundaries. Used only to group predictions afterwards, never as a training feature.</dd>
+            <dd>We joined Mapping Inequality v3 (Nelson et al., 2023) to 2010 tract boundaries. We used it to group predictions after training. It was never a training feature.</dd>
             <dt>Fairness audit</dt>
-            <dd>(1) race-removed model delta, (2) false positive rates by quartile, (3) counterfactual racial composition probe, (4) HOLC overlay after prediction. All four use the same tuned model.</dd>
+            <dd>The audit has four parts. They are (1) race-removed model delta, (2) false positive rates by quartile, (3) counterfactual racial composition probe and (4) HOLC overlay after prediction. All four use the same tuned model.</dd>
           </dl>
           <p><a href="model-card.pdf">Read the full model card (PDF, 2 pages).</a></p>
         </details>
         <details class="disclosure">
           <summary>Limitations</summary>
           <h3>The confounding objection</h3>
-          <p>Redlined areas became low-income areas, and low-income areas have poor food access. So the HOLC overlap might reflect income alone.</p>
-          <p>The counterfactual test checks exactly that. For every held-out tract the model flags as a food desert, we set all five race and ethnicity shares to their held-out median and kept income, poverty rate and every other feature fixed. <strong><span data-bind="fairness.counterfactual_flip_rate">…</span> of those predictions flipped.</strong> If the pattern were only income geography, removing race shouldn't move individual predictions.</p>
-          <p>Even if the pattern is income geography, that geography lines up with 90-year-old federal grading maps, and the explanation for that match is the redlining story.</p>
-          <p>The <span data-bind="holc.ratio">…</span>x gap counts any tract that touches a graded area, and it shrinks under a stricter rule: 1.27x when at least half of a tract's land was graded, and 1.10x at three quarters. Held-out tracts alone: <span data-bind="holc.ratio_test">…</span>x.</p>
+          <p>Redlined areas became low-income areas. Low-income areas have poor food access. The HOLC overlap might reflect income alone.</p>
+          <p>The counterfactual test checks that. We took every held-out tract the model flags as a food desert. We set all five race and ethnicity shares to their held-out median. We kept income, poverty rate and every other feature fixed. <strong><span data-bind="fairness.counterfactual_flip_rate">…</span> of those predictions flipped.</strong> If the pattern were only income geography, removing race shouldn't move individual predictions.</p>
+          <p>The pattern may still be income geography. That geography lines up with 90-year-old federal grading maps. Redlining is the explanation for that match.</p>
+          <p>The <span data-bind="holc.ratio">…</span>x gap counts any tract that touches a graded area. It shrinks under a stricter rule. It is 1.27x when at least half of a tract's land was graded. It is 1.10x at three quarters. It is <span data-bind="holc.ratio_test">…</span>x on held-out tracts alone.</p>
           <h3>Missed food deserts</h3>
-          <p>“Most Asian residents” means the top quartile of tracts, <span data-bind="fairness.asian_q4_min_pct">…</span>% or more. These tracts are <span data-bind="fairness.asian_q4_urban_share">…</span> urban and only <span data-bind="fairness.asian_q4_desert_rate">…</span> are food deserts, so treat this as a pattern to investigate. False alarms there are rare (<span data-bind="fairness.fpr_q4_asian">…</span> against <span data-bind="fairness.fpr_q1_asian">…</span>), so the error runs the other way: real need goes unflagged.</p>
+          <p>“Most Asian residents” means the top quartile of tracts, which are <span data-bind="fairness.asian_q4_min_pct">…</span>% Asian or more. These tracts are <span data-bind="fairness.asian_q4_urban_share">…</span> urban. Only <span data-bind="fairness.asian_q4_desert_rate">…</span> are food deserts. Treat this as a pattern to investigate. False alarms there are rare (<span data-bind="fairness.fpr_q4_asian">…</span> against <span data-bind="fairness.fpr_q1_asian">…</span>). The problem there is real need that goes unflagged.</p>
           <h3>What we can and can't claim</h3>
-          <p>This is observational work; it doesn't establish causation. What it shows: the pattern holds across four tests, racial composition carries signal beyond income and poverty, and that is reason enough to audit before any deployment that affects food access. Responsible deployment calls for disclosing the disparity, whether or not the causal question is settled.</p>
+          <p>This is observational work. It doesn't establish causation. The pattern shows up in all four tests. Racial composition carries signal beyond income and poverty. That is reason enough to audit before any deployment that affects food access. Responsible deployment calls for disclosing the disparity. That holds whether or not the causal question is settled.</p>
         </details>
       </div>
     </section>
