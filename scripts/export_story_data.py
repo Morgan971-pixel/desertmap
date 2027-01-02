@@ -24,8 +24,8 @@ CITIES = {  # slug: (city, state, state code, counties)
     "nashville": ("Nashville", "TN", "47", ["47037"]),
     "baltimore": ("Baltimore", "MD", "24", ["24510", "24005"]),
 }
-# The opening guess: two Birmingham tracts with most of their land graded, one A and one D.
-PAIR = [1073010802, 1073003900]
+# The opening pair, left then right as on the map: two Birmingham tracts with most of their land graded, one D and one A.
+PAIR = [1073003900, 1073010802]
 GRADES = list("ABCD")
 CITY_W = 10000  # city sheets are this many units wide
 US_W = 60000  # dot coordinates are stored as 16-bit integers
