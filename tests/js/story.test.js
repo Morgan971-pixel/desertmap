@@ -3,7 +3,10 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { tally } from "../../site/js/story/city.js";
 import { clueText, clues } from "../../site/js/story/pair.js";
-import { hundreds } from "../../site/js/story/mistakes.js";
+import { hundreds, verdict } from "../../site/js/story/mistakes.js";
+import { odometer, walked } from "../../site/js/story/road.js";
+import { result, tested } from "../../site/js/story/needle.js";
+import { countyLine, findCounty, listCounties, tallyDots } from "../../site/js/story/county.js";
 
 const read = (f) => readFileSync(new URL(`../../site/${f}`, import.meta.url));
 const json = (f) => JSON.parse(read(f));
@@ -70,7 +73,7 @@ test("the audit section gives its findings once", () => {
 });
 
 test("groups of one hundred come from the audit summary", () => {
-  assert.deepEqual(hundreds(json("data/summary.json").fairness), { alarms: [7, 23], missed: [29, 65], flips: 21 });
+  assert.deepEqual(hundreds(json("data/summary.json").fairness), { alarms: [7, 23], missed: [29, 65] });
 });
 
 test("every step the drawings ask for exists once in the page", () => {
@@ -86,4 +89,65 @@ test("every bound number exists in the summary", () => {
     const value = key.split(".").reduce((o, k) => o?.[k], summary);
     assert.ok(Number.isFinite(value), `no number for ${key}`);
   }
+});
+
+test("the walk spends most of its scroll on the first mile and ends at ten", () => {
+  assert.deepEqual([walked(0), walked(0.3), walked(0.6), walked(1)], [0, 0.5, 1, 10]);
+});
+
+test("the counter takes twenty minutes a mile", () => {
+  assert.deepEqual(odometer(0.5), ["0.50 miles", "10 minutes on foot, one way"]);
+  assert.deepEqual(odometer(0.05), ["0.05 miles", "1 minute on foot, one way"]);
+  assert.deepEqual(odometer(3), ["3.0 miles", "1 hour on foot, one way"]);
+  assert.deepEqual(odometer(10), ["10.0 miles", "3 hours 20 minutes on foot, one way"]);
+});
+
+test("the guess gets an answer that fits it", () => {
+  assert.equal(verdict(23, 23), "You said 23. That is exactly right.");
+  assert.equal(verdict(21, 23), "You said 21. That is very close.");
+  assert.equal(verdict(7, 23), "You said 7. The real number is higher.");
+  assert.equal(verdict(60, 23), "You said 60. The real number is lower.");
+  assert.equal(verdict(null, 23), "");
+});
+
+test("the page states the same mistakes as the audit", () => {
+  const [few, most] = hundreds(json("data/summary.json").fairness).alarms;
+  assert.ok(html.includes(`the model wrongly flags ${few} of them`));
+  assert.ok(html.includes(`The answer is ${most}.`));
+});
+
+test("the needle says whether the answer changed, and counts a hundred random tracts", () => {
+  const { rows, fields, total } = json("data/story/flips.json"), changed = fields.indexOf("changed");
+  assert.match(result(rows[0][changed]), /changed its answer/);
+  assert.match(result(0), /kept its answer/);
+  assert.equal(tested(rows.slice(1, 101).map((r) => r[changed])), "The model changed its answer for 23 of these 100.");
+  assert.ok(html.includes(`all ${total.toLocaleString("en-US")} neighborhoods`));
+});
+
+test("a county is found by its full name or by an unmistakable start", () => {
+  const list = listCounties(json("data/story/counties.json")), name = (q) => findCounty(list, q)?.name;
+  assert.equal(list.length, 3140);
+  assert.equal(name("Cook County, Illinois"), "Cook County, Illinois");
+  assert.equal(name("  cook county, ILLINOIS "), "Cook County, Illinois");
+  assert.equal(name("Baltimore city"), "Baltimore city, Maryland");
+  assert.equal(name("Dona Ana"), name("Doña Ana"));
+  assert.equal(name("Washington County"), undefined, "many states have one");
+  assert.equal(name(""), undefined);
+});
+
+test("county counts add up to the national counts", () => {
+  const b = read("data/story/dots.bin"), raw = new Uint16Array(b.buffer, b.byteOffset, b.length / 2);
+  const sum = { n: 0, flagged: 0, actual: 0, both: 0 };
+  for (const c of listCounties(json("data/story/counties.json"))) { const t = tallyDots(raw, c); for (const k in sum) sum[k] += t[k]; }
+  assert.deepEqual([sum.n, sum.flagged, sum.actual], [us.n, us.flagged, us.actual]);
+});
+
+test("the county sentence reads well for any count", () => {
+  assert.equal(countyLine("Cook County, Illinois", { n: 1314, flagged: 120, actual: 90, both: 70 }),
+    "In Cook County, Illinois, the model calls 120 of 1,314 neighborhoods food deserts. The USDA counts 90. They agree on 70.");
+  assert.equal(countyLine("A", { n: 5, flagged: 1, actual: 1, both: 0 }), "In A, the model calls 1 of 5 neighborhoods a food desert. The USDA counts 1. They agree on none.");
+  assert.equal(countyLine("A", { n: 5, flagged: 0, actual: 0, both: 0 }), "In A, neither the model nor the USDA finds a food desert among its 5 neighborhoods.");
+  assert.equal(countyLine("A", { n: 1, flagged: 1, actual: 0, both: 0 }), "A is a single neighborhood in this data. The model calls it a food desert. The USDA does not.");
+  assert.equal(countyLine("A", { n: 1, flagged: 0, actual: 0, both: 0 }), "A is a single neighborhood in this data. The model and the USDA both say it is not a food desert.");
+  assert.equal(countyLine("A", { n: 9, flagged: 2, actual: 0, both: 0 }), "In A, the model calls 2 of 9 neighborhoods food deserts. The USDA counts none.");
 });

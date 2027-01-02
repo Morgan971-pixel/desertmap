@@ -32,6 +32,7 @@ main:focus { outline: none; }
 .stage canvas { display: block; width: 100%; height: 100%; }
 .step { position: relative; min-height: 120vh; padding: 0 16px; pointer-events: none; }
 .step.opening { min-height: 60vh; }
+.step.held { min-height: 190vh; } .step.walk { min-height: 420vh; }
 .caption { pointer-events: auto; position: sticky; top: var(--rest, var(--band)); max-width: 36rem; margin-inline: auto; padding: 1.3rem 0 1.5rem; font-size: 1.15rem; line-height: 1.36; }
 .caption > * + * { margin-top: .8em; }
 .caption strong { font-size: 1.45em; line-height: 1; }
@@ -44,6 +45,20 @@ b.a { --mark: var(--a); } b.b { --mark: var(--b); } b.c { --mark: var(--c); } b.
 .towns button { flex: 1; min-height: 48px; padding: .4rem .5rem; border: 1.5px solid var(--ink); border-radius: 0; background: var(--sheet); color: var(--ink); font: inherit; font-size: .95em; cursor: pointer; }
 .towns button:hover, button[aria-pressed=true] { background: var(--ink); color: var(--sheet); }
 .towns button:active { transform: translateY(1px); }
+
+.act { display: flex; gap: .6rem; }
+.act button { flex: 1; min-height: 52px; padding: .5rem .7rem; border: 1.5px solid var(--ink); border-radius: 0; background: var(--ink); color: var(--sheet); font: inherit; font-size: .95em; cursor: pointer; }
+.act button + button { background: var(--sheet); color: var(--ink); }
+.act button:hover { background: var(--red); color: var(--sheet); }
+.act button:active { transform: translateY(1px); }
+.act button:disabled { opacity: .55; cursor: default; }
+.caption div > * + *, .caption form > * + * { margin-top: .6em; }
+.guess { display: flex; align-items: center; gap: 1rem; }
+.guess input { flex: 1; min-width: 0; height: 44px; margin: 0; accent-color: var(--ink); cursor: pointer; }
+.guess output { min-width: 2.2ch; text-align: right; font: 400 1.9em/1 var(--display); }
+#guess-after:focus { outline: none; }
+#county-name { width: 100%; min-height: 52px; padding: .4rem .7rem; border: 1.5px solid var(--ink); border-radius: 0; background: var(--sheet); color: var(--ink); font: inherit; }
+#county-name::placeholder { color: var(--soft); opacity: 1; }
 
 .towns { display: grid; grid-template-columns: 1fr 1fr; gap: .6rem; }
 .caption h3 { font-size: 1.5em; }
@@ -140,6 +155,8 @@ code { font-size: .85em; overflow-wrap: anywhere; }
   .stage { z-index: auto; height: 100vh; min-height: 0; margin-bottom: -100vh; border: 0; }
   .step { min-height: 108vh; display: flex; align-items: center; padding: 0 5vw; }
   .step.opening { min-height: 100vh; }
+  .step.held { min-height: 190vh; align-items: flex-start; } .step.walk { min-height: 420vh; }
   .caption { position: static; width: min(27rem, 30vw); margin: 0; padding: 0; font-size: clamp(1.25rem, 1.65vw, 1.65rem); }
+  .held .caption { position: sticky; top: 20vh; }
 }
 @media print { .stage { display: none; } .step { min-height: 0; padding: 1rem 0; } }

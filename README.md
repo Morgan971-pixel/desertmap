@@ -212,6 +212,7 @@ desertmap/
 │   ├── tract_shap.py
 │   ├── export_static_data.py
 │   ├── export_story_data.py    # city maps and dots for the scrolling story
+│   ├── export_play_data.py     # data for the needle and the county finder
 │   └── refresh.sh              # reruns the whole pipeline in order
 ├── tests/
 ├── docs/
