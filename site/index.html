@@ -8,173 +8,70 @@
   <meta property="og:type" content="website">
   <meta property="og:title" content="DesertMap">
   <meta property="og:description" content="A Random Forest predicts USDA food deserts across U.S. census tracts, and an audit shows it reproduces 1930s redlining maps it never saw.">
-  <!-- Public URL: confirm at deploy (og:url, og:image, canonical) -->
   <link rel="canonical" href="https://desertmap.vercel.app/">
   <meta property="og:url" content="https://desertmap.vercel.app/">
   <meta property="og:image" content="https://desertmap.vercel.app/og.png">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="theme-color" content="#0d1117">
-  <link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2064%2064'%3E%3Crect%20width='64'%20height='64'%20rx='14'%20fill='%230d1117'/%3E%3Ccircle%20cx='32'%20cy='32'%20r='16'%20fill='%23f97316'/%3E%3C/svg%3E">
+  <meta name="theme-color" content="#efe5cf">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2064%2064'%3E%3Crect%20width='64'%20height='64'%20rx='14'%20fill='%23efe5cf'/%3E%3Ccircle%20cx='32'%20cy='32'%20r='16'%20fill='%23c8503f'/%3E%3C/svg%3E">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;900&amp;display=swap">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Goudy+Bookletter+1911&amp;family=Nanum+Pen+Script&amp;family=Sorts+Mill+Goudy:ital@0;1&amp;display=swap">
   <link rel="stylesheet" href="styles.css">
-  <script>
-    document.documentElement.classList.add('js');
-    // Failsafe: if main.js never starts the reveal, show all content anyway.
-    window.__dmRevealFailsafe = setTimeout(function () { document.documentElement.classList.remove('js'); }, 4000);
-  </script>
   <script type="module" src="js/main.js"></script>
 </head>
 <body>
-  <a class="skip-link" href="#main">Skip to content</a>
-
-  <header class="hero">
-    <div class="container">
-      <p class="hero-eyebrow">AI4ALL Ignite · DesertMap · Machine learning and fairness audit</p>
-      <h1 class="hero-headline">19 million Americans<br>live in food deserts</h1>
-      <p class="hero-sub">We trained a model to predict which neighborhoods are food deserts. It learned the map of 1930s redlining without ever seeing it.</p>
-      <div class="hero-pills">
-        <div class="hero-pill reveal-scale d1">
-          <strong><span data-bind="n_tracts" class="counter">…</span></strong>
-          <span class="pill-text">census tracts analyzed</span>
-        </div>
-        <div class="hero-pill reveal-scale d2">
-          <strong><span data-bind="food_desert_share" class="counter">…</span></strong>
-          <span class="pill-text">are USDA food deserts</span>
-        </div>
-        <div class="hero-pill hero-pill-red reveal-scale d3">
-          <strong><span data-bind="holc.ratio" class="counter">…</span>x</strong>
-          <span class="pill-text">more likely to be flagged in redlined areas</span>
-        </div>
-      </div>
-    </div>
-  </header>
+  <a class="skip-link" href="#explore">Skip the story and explore the map</a>
 
   <main id="main" tabindex="-1">
 
-    <section class="section" id="context" aria-labelledby="context-heading">
-      <div class="container">
-        <p class="sec-label reveal-up">Context</p>
-        <h2 class="reveal-up" id="context-heading">What is a food desert?</h2>
-        <div class="grid grid-3-2">
-          <div>
-            <div class="card card-orange reveal-up">
-              <p class="card-label">The USDA definition</p>
-              <p>A census tract where residents have <strong>low income</strong> and <strong>low access to a grocery store</strong>: the nearest supermarket is more than 1 mile away in an urban area, or more than 10 miles in a rural one.</p>
-            </div>
-            <p class="prose">Food deserts are linked to higher rates of obesity, type 2 diabetes and cardiovascular disease. They cluster in communities that faced decades of disinvestment and discrimination.</p>
-            <p class="prose">We trained a model to predict which tracts qualify, then audited it for racial bias four ways.</p>
-          </div>
-          <div>
-            <div class="card stat-card reveal-scale d1">
-              <span class="stat-num">19M</span>
-              <span class="stat-text">Americans live in food deserts, about 1 in 16</span>
-            </div>
-            <div class="card stat-card reveal-scale d2">
-              <span class="stat-num"><span data-bind="n_tracts">…</span></span>
-              <span class="stat-text">census tracts, covering the whole U.S.</span>
-            </div>
-          </div>
-        </div>
-      </div>
+    <section class="story" id="story" aria-label="The story">
+      <div class="stage" aria-hidden="true"><canvas></canvas></div>
+
+      <div class="step opening" data-step="hero"><div class="caption">
+        <h1>19 million Americans live in food deserts</h1>
+        <p>We trained a model to predict which neighborhoods are food deserts. It learned the map of 1930s redlining without ever seeing it.</p>
+      </div></div>
+
+      <!-- country -->
+
+      <div class="step" data-step="holc"><div class="caption">
+        <h2>The model remembered something it was never shown</h2>
+        <p>Between 1935 and 1940, the federal Home Owners’ Loan Corporation (HOLC) graded neighborhoods in more than 200 U.S. cities.</p>
+      </div></div>
+      <div class="step" data-step="gradeA"><div class="caption">
+        <p><b class="a">Grade A (“Best”)</b> went to mostly white, affluent areas.</p>
+      </div></div>
+      <div class="step" data-step="gradeBC"><div class="caption">
+        <p><b class="b">Grade B</b> meant “Still desirable.” <b class="c">Grade C</b> meant “Declining.”</p>
+      </div></div>
+      <div class="step" data-step="gradeD"><div class="caption">
+        <p><b class="d">Grade D (“Hazardous”)</b> went almost entirely to Black and immigrant neighborhoods, which then lost access to mortgages and investment for decades.</p>
+      </div></div>
+      <div class="step" data-step="shaped"><div class="caption">
+        <p>Those grades shaped where grocery stores opened, where roads went and which communities got public money.</p>
+      </div></div>
+      <div class="step" data-step="unseen"><div class="caption">
+        <p>Our model trained on <em>modern</em> data and never saw a single HOLC grade.</p>
+      </div></div>
+      <div class="step" data-step="overlay"><div class="caption">
+        <p>Then we laid its predictions over the 1930s maps.</p>
+        <p class="key"><i class="hatch"></i> The model predicts a food desert</p>
+      </div></div>
+      <div class="step" data-step="count"><div class="caption">
+        <p id="count-line" aria-live="polite"></p>
+      </div></div>
+      <div class="step" data-step="nation"><div class="caption">
+        <p>Across every graded city, tracts graded C or D are <strong><span data-bind="holc.ratio">…</span>x</strong> more likely to be predicted food deserts than tracts graded A or B (<span data-bind="holc.cd_rate">…</span> vs <span data-bind="holc.ab_rate">…</span>). Held-out tracts alone: <span data-bind="holc.ratio_test">…</span>x. Actual food desert rates: <span data-bind="holc.label_ratio">…</span>x, so the model tracks a real gap.</p>
+        <p class="small">Birmingham shows it more sharply than most. In some cities, Baltimore among them, the pattern reverses.</p>
+      </div></div>
+
+      <!-- mistakes -->
     </section>
 
-    <section class="section" id="model" aria-labelledby="model-heading">
-      <div class="container">
-        <p class="sec-label reveal-up">The model</p>
-        <h2 class="reveal-up" id="model-heading">What we built</h2>
-        <p class="prose lead">We trained a <strong>Random Forest</strong> classifier on the <strong>USDA Food Access Research Atlas 2019</strong>, which covers every census tract in the U.S.</p>
-        <div class="grid grid-2">
-          <div>
-            <div class="card card-blue reveal-left">
-              <p class="card-label">The 11 features</p>
-              <div class="chips">
-                <span class="chip">Median Family Income</span>
-                <span class="chip">Poverty Rate</span>
-                <span class="chip">% Black Population</span>
-                <span class="chip">% Hispanic Population</span>
-                <span class="chip">% White Population</span>
-                <span class="chip">% Asian Population</span>
-                <span class="chip">% All Other Races</span>
-                <span class="chip">% No Vehicle</span>
-                <span class="chip">% SNAP Enrolled</span>
-                <span class="chip">Population (2010)</span>
-                <span class="chip">Urban / Rural</span>
-              </div>
-              <p class="card-note">No redlining data, ZIP codes or neighborhood names. The model sees only modern socioeconomic and demographic statistics.</p>
-            </div>
-          </div>
-          <div>
-            <div class="card reveal-right d1">
-              <h3 class="card-label">Random Forest</h3>
-              <p>100 decision trees each vote on “food desert or not,” and the majority wins. It handles non-linear patterns and shrugs off outliers.</p>
-            </div>
-            <div class="card reveal-right d2">
-              <h3 class="card-label">SHAP</h3>
-              <p>SHAP (SHapley Additive exPlanations) scores how hard each feature pushed each prediction: how far did poverty rate move this tract toward “food desert”? That makes every prediction auditable, tract by tract.</p>
-            </div>
-            <div class="card reveal-right d3">
-              <h3 class="card-label">80/20 train/test split</h3>
-              <p>58,024 tracts trained the model. The other 14,507 stayed hidden until testing, so scores on them show how it does on data it has never seen.</p>
-            </div>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <section class="section" id="results" aria-labelledby="results-heading">
-      <div class="container">
-        <p class="sec-label reveal-up">Results</p>
-        <h2 class="reveal-up" id="results-heading">Model performance</h2>
-        <div class="grid grid-5-4">
-          <div>
-            <p class="prose">The Random Forest beats a logistic regression baseline on F1, precision and ROC-AUC. The baseline finds more food deserts (higher recall) by raising far more false alarms. <strong>F1</strong> balances precision (not crying wolf) against recall (not missing real food deserts), which makes it the number to watch with a roughly 7:1 class imbalance.</p>
-            <div class="table-wrap reveal-up">
-              <table class="perf-table">
-                <caption class="visually-hidden">Test-set scores for both models</caption>
-                <thead>
-                  <tr>
-                    <th scope="col">Model</th>
-                    <th scope="col">F1</th>
-                    <th scope="col">Precision</th>
-                    <th scope="col">Recall</th>
-                    <th scope="col">ROC-AUC</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  <tr>
-                    <th scope="row">Logistic Regression</th>
-                    <td><span data-bind="metrics.logistic_regression.f1">…</span></td>
-                    <td><span data-bind="metrics.logistic_regression.precision">…</span></td>
-                    <td><span data-bind="metrics.logistic_regression.recall">…</span></td>
-                    <td><span data-bind="metrics.logistic_regression.roc_auc">…</span></td>
-                  </tr>
-                  <tr class="highlight-row">
-                    <th scope="row">Random Forest <span class="win-badge">Best</span></th>
-                    <td><span data-bind="metrics.random_forest.f1">…</span></td>
-                    <td><span data-bind="metrics.random_forest.precision">…</span></td>
-                    <td><span data-bind="metrics.random_forest.recall">…</span></td>
-                    <td><span data-bind="metrics.random_forest.roc_auc">…</span></td>
-                  </tr>
-                </tbody>
-              </table>
-            </div>
-          </div>
-          <div>
-            <h3 class="card-label">What drives predictions overall?</h3>
-            <p class="note">Total SHAP importance across all <span data-bind="n_mapped">…</span> mapped tracts. Longer bar, stronger driver.</p>
-            <div id="chart-global-shap" class="chart-slot" data-chart-label="Bar chart of total SHAP importance per feature"></div>
-            <p class="note">Median family income and poverty rate dominate. Racial composition ranks lower overall; <strong class="accent">the audit below measures how much it still moves predictions</strong>.</p>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <section class="section" id="explore" aria-labelledby="explore-heading">
-      <div class="container">
-        <p class="sec-label reveal-up">Explore</p>
-        <h2 class="reveal-up" id="explore-heading">Explore the map</h2>
+    <section class="plate" id="explore" aria-labelledby="explore-heading">
+      <div class="wrap">
+        <h2 id="explore-heading">Explore the map</h2>
         <p class="prose">Each dot is a census tract, colored from <span class="lo">blue</span> (low predicted probability) to <span class="hi">red</span> (high). The map shows <span data-bind="n_mapped">…</span> of the <span data-bind="n_tracts">…</span> tracts analyzed; the rest have no coordinates in the Census file. Every finding on this page also appears in the charts and tables.</p>
         <div class="controls">
           <div class="control">
@@ -219,7 +116,7 @@
               </table>
             </div>
             <div class="detail-why">
-              <h3 class="card-label">Why did the model predict this?</h3>
+              <h3 class="label">Why did the model predict this?</h3>
               <p class="note"><span class="hi">Red bars</span> push toward “food desert,” <span class="lo">blue bars</span> push away. Longer bars mean more influence.</p>
               <div id="chart-tract-shap" class="chart-slot chart-small" data-chart-label="Bar chart of the three features that most moved this tract's prediction"></div>
             </div>
@@ -228,52 +125,106 @@
       </div>
     </section>
 
-    <section class="section" id="finding" aria-labelledby="finding-heading">
-      <div class="container">
-        <p class="sec-label reveal-up">The finding</p>
-        <h2 class="reveal-up" id="finding-heading">The model remembered something it was never shown</h2>
-        <blockquote class="pull-quote reveal-left">AI trained on present data inherits past policy. An audit is how you catch it.</blockquote>
-        <p class="prose">Between 1935 and 1940, the federal Home Owners' Loan Corporation (HOLC) graded neighborhoods in more than 200 U.S. cities. <strong>Grade A (“Best”)</strong> went to mostly white, affluent areas. <strong class="red">Grade D (“Hazardous”)</strong> went almost entirely to Black and immigrant neighborhoods, which then lost access to mortgages and investment for decades.</p>
-        <p class="prose">Those grades shaped where grocery stores opened, where roads went and which communities got public money. Our model trained on <em>modern</em> data and never saw a single HOLC grade. Then we laid its predictions over the 1930s maps.</p>
-        <div class="bias-grid">
-          <article class="bcard reveal-up d1">
-            <h3 class="bcard-title">Redlining disparity</h3>
-            <p class="bcard-num bcard-orange"><span data-bind="holc.ratio" class="counter">…</span>x</p>
-            <p class="bcard-desc">Tracts graded C or D are <span data-bind="holc.ratio">…</span>x more likely to be predicted food deserts than tracts graded A or B (<span data-bind="holc.cd_rate">…</span> vs <span data-bind="holc.ab_rate">…</span>). Held-out tracts alone: <span data-bind="holc.ratio_test">…</span>x. Actual food desert rates: <span data-bind="holc.label_ratio">…</span>x, so the model tracks a real gap.</p>
-          </article>
-          <article class="bcard reveal-up d2">
-            <h3 class="bcard-title">Unequal mistakes</h3>
-            <p class="bcard-num bcard-red"><span data-bind="fairness.fpr_disparity_q4_q1" class="counter">…</span>x</p>
-            <p class="bcard-desc">The model wrongly flags tracts with the most Black residents at <span data-bind="fairness.fpr_disparity_q4_q1">…</span>x the rate of tracts with the fewest. (False positive rate, top vs bottom quartile.)</p>
-          </article>
-          <article class="bcard reveal-up d3">
-            <h3 class="bcard-title">Change race, change the answer</h3>
-            <p class="bcard-num bcard-red"><span data-bind="fairness.counterfactual_flip_rate" class="counter">…</span></p>
-            <p class="bcard-desc">Set all five race and ethnicity shares (% White, % Black, % Asian, % all other races, % Hispanic) to the held-out median, hold everything else fixed, and <span data-bind="fairness.counterfactual_flip_rate">…</span> of food desert predictions flip to “not a food desert.” (Counterfactual probe.)</p>
-          </article>
-          <article class="bcard reveal-up d4">
-            <h3 class="bcard-title">Race carries its own signal</h3>
-            <p class="bcard-num bcard-orange">-<span data-bind="fairness.f1_delta_pts" class="counter">…</span> pts</p>
-            <p class="bcard-desc">Dropping all five race and ethnicity shares cuts F1 by <span data-bind="fairness.f1_delta_pts">…</span> points (<span data-bind="fairness.f1_full">…</span> to <span data-bind="fairness.f1_race_removed">…</span>), so race predicts beyond income and poverty. (F1 ablation.)</p>
-          </article>
-          <article class="bcard reveal-up d5">
-            <h3 class="bcard-title">Missed food deserts</h3>
-            <p class="bcard-num bcard-blue"><span data-bind="fairness.recall_q4_asian" class="counter">…</span></p>
-            <p class="bcard-desc">In tracts with the most Asian residents (top quartile, <span data-bind="fairness.asian_q4_min_pct">…</span>% or more), the model catches <span data-bind="fairness.recall_q4_asian">…</span> of real food deserts, against <span data-bind="fairness.recall_q1_asian">…</span> where Asian residents are fewest. False alarms there are rare (<span data-bind="fairness.fpr_q4_asian">…</span> against <span data-bind="fairness.fpr_q1_asian">…</span>), so the error runs the other way: real need goes unflagged. These tracts are <span data-bind="fairness.asian_q4_urban_share">…</span> urban and only <span data-bind="fairness.asian_q4_desert_rate">…</span> are food deserts, so treat this as a pattern to investigate; its cause is unproven. (Recall, top vs bottom quartile.)</p>
-          </article>
+    <section class="plate" id="model" aria-labelledby="model-heading">
+      <div class="wrap">
+        <h2 id="model-heading">What we built</h2>
+        <p class="prose lead">We trained a <strong>Random Forest</strong> classifier on the <strong>USDA Food Access Research Atlas 2019</strong>, which covers every census tract in the U.S.</p>
+        <div class="grid grid-2">
+          <div>
+            <div class="block">
+              <p class="label">The 11 features</p>
+              <ul class="features">
+                <li>Median Family Income</li>
+                <li>Poverty Rate</li>
+                <li>% Black Population</li>
+                <li>% Hispanic Population</li>
+                <li>% White Population</li>
+                <li>% Asian Population</li>
+                <li>% All Other Races</li>
+                <li>% No Vehicle</li>
+                <li>% SNAP Enrolled</li>
+                <li>Population (2010)</li>
+                <li>Urban / Rural</li>
+              </ul>
+              <p class="note">No redlining data, ZIP codes or neighborhood names. The model sees only modern socioeconomic and demographic statistics.</p>
+            </div>
+          </div>
+          <div>
+            <div class="block">
+              <h3 class="label">Random Forest</h3>
+              <p>100 decision trees each vote on “food desert or not,” and the majority wins. It handles non-linear patterns and shrugs off outliers.</p>
+            </div>
+            <div class="block">
+              <h3 class="label">SHAP</h3>
+              <p>SHAP (SHapley Additive exPlanations) scores how hard each feature pushed each prediction: how far did poverty rate move this tract toward “food desert”? That makes every prediction auditable, tract by tract.</p>
+            </div>
+            <div class="block">
+              <h3 class="label">80/20 train/test split</h3>
+              <p>58,024 tracts trained the model. The other 14,507 stayed hidden until testing, so scores on them show how it does on data it has never seen.</p>
+            </div>
+          </div>
         </div>
-        <div id="chart-holc" class="chart-slot reveal-up" data-chart-label="Bar chart of predicted food desert rate by HOLC grade"></div>
       </div>
     </section>
 
-    <section class="section" id="impact" aria-labelledby="impact-heading">
-      <div class="container">
-        <p class="sec-label reveal-up">Impact</p>
-        <h2 class="reveal-up" id="impact-heading">What auditing changes</h2>
+    <section class="plate" id="results" aria-labelledby="results-heading">
+      <div class="wrap">
+        <h2 id="results-heading">Model performance</h2>
+        <div class="grid grid-5-4">
+          <div>
+            <p class="prose">The Random Forest beats a logistic regression baseline on F1, precision and ROC-AUC. The baseline finds more food deserts (higher recall) by raising far more false alarms. <strong>F1</strong> balances precision (not crying wolf) against recall (not missing real food deserts), which makes it the number to watch with a roughly 7:1 class imbalance.</p>
+            <div class="table-wrap">
+              <table class="perf-table">
+                <caption class="visually-hidden">Test-set scores for both models</caption>
+                <thead>
+                  <tr>
+                    <th scope="col">Model</th>
+                    <th scope="col">F1</th>
+                    <th scope="col">Precision</th>
+                    <th scope="col">Recall</th>
+                    <th scope="col">ROC-AUC</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <th scope="row">Logistic Regression</th>
+                    <td><span data-bind="metrics.logistic_regression.f1">…</span></td>
+                    <td><span data-bind="metrics.logistic_regression.precision">…</span></td>
+                    <td><span data-bind="metrics.logistic_regression.recall">…</span></td>
+                    <td><span data-bind="metrics.logistic_regression.roc_auc">…</span></td>
+                  </tr>
+                  <tr class="highlight-row">
+                    <th scope="row">Random Forest <em>(best)</em></th>
+                    <td><span data-bind="metrics.random_forest.f1">…</span></td>
+                    <td><span data-bind="metrics.random_forest.precision">…</span></td>
+                    <td><span data-bind="metrics.random_forest.recall">…</span></td>
+                    <td><span data-bind="metrics.random_forest.roc_auc">…</span></td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+          <div>
+            <h3 class="label">What drives predictions overall?</h3>
+            <p class="note">Total SHAP importance across all <span data-bind="n_mapped">…</span> mapped tracts. Longer bar, stronger driver.</p>
+            <div id="chart-global-shap" class="chart-slot" data-chart-label="Bar chart of total SHAP importance per feature"></div>
+            <p class="note">Median family income and poverty rate dominate. Racial composition ranks lower overall; <strong class="accent">the audit below measures how much it still moves predictions</strong>.</p>
+          </div>
+        </div>
+        <div class="aside">
+          <h3>Race carries its own signal</h3>
+          <p>Dropping all five race and ethnicity shares cuts F1 by <span data-bind="fairness.f1_delta_pts">…</span> points (<span data-bind="fairness.f1_full">…</span> to <span data-bind="fairness.f1_race_removed">…</span>), so race predicts beyond income and poverty. (F1 ablation.)</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="plate" id="impact" aria-labelledby="impact-heading">
+      <div class="wrap">
+        <h2 id="impact-heading">What auditing changes</h2>
         <p class="prose">An F1 of <span data-bind="metrics.random_forest.f1">…</span> looks fine in aggregate. The audit shows what that number hides: the errors cluster, and the communities that most need an accurate answer get the wrong one most often.</p>
         <div class="grid grid-2">
-          <div class="card card-red reveal-left">
-            <h3 class="card-label red">Without auditing</h3>
+          <div class="block without">
+            <h3 class="label">Without auditing</h3>
             <ul>
               <li>The <span data-bind="fairness.fpr_disparity_q4_q1">…</span>x false positive gap stays invisible</li>
               <li>Missed food deserts in heavily Asian tracts stay hidden</li>
@@ -282,8 +233,8 @@
               <li>Deployment turns historical discrimination into policy</li>
             </ul>
           </div>
-          <div class="card card-green reveal-right">
-            <h3 class="card-label green">With auditing</h3>
+          <div class="block with">
+            <h3 class="label">With auditing</h3>
             <ul>
               <li>The <span data-bind="fairness.fpr_disparity_q4_q1">…</span>x false positive gap is found and documented</li>
               <li>Missed food deserts surface: in the most Asian tracts the model catches only <span data-bind="fairness.recall_q4_asian">…</span> of them</li>
@@ -329,7 +280,7 @@
   </main>
 
   <footer class="footer">
-    <div class="container">
+    <div class="wrap">
       <p>DesertMap · AI4ALL Ignite Accelerator · 2026 · <a href="https://github.com/Morgan971-pixel/desertmap" target="_blank" rel="noopener">GitHub</a> · <a href="model-card.pdf">Model card (PDF)</a></p>
       <p>Data: USDA ERS Food Access Research Atlas 2019 · Mapping Inequality v3 (Nelson et al., 2023)</p>
     </div>
