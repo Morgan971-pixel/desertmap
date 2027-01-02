@@ -27,7 +27,7 @@ export async function startStory(root, summary) {
   // The count can show other cities. `shown` is the one on stage and `since` when it arrived.
   const towns = new Map([['birmingham', city]]), TOWN_MS = 3200;
   let shown = city, since = -Infinity, wanted = 'birmingham';
-  const countLine = (d) => `In ${d.city}, the model flags ${tally(d.tracts, 'CD', true)} of the ${tally(d.tracts, 'CD')} tracts graded C or D, and ${tally(d.tracts, 'AB', true)} of the ${tally(d.tracts, 'AB')} graded A or B.`;
+  const countLine = (d) => `In ${d.city}, the model flags ${tally(d.tracts, 'CD', true)} of the ${tally(d.tracts, 'CD')} tracts graded C or D. It flags ${tally(d.tracts, 'AB', true)} of the ${tally(d.tracts, 'AB')} graded A or B.`;
   const buttons = [...root.querySelectorAll('[data-town]')], line = root.querySelector('#count-line');
   line.textContent = countLine(home);
 
