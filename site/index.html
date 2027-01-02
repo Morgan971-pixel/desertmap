@@ -30,7 +30,7 @@
 
       <div class="step opening" data-step="hero"><div class="caption">
         <h1>19 million Americans live in food deserts</h1>
-        <p>We trained a model to predict which neighborhoods are food deserts. It learned the map of 1930s redlining without ever seeing it.</p>
+        <p>We trained a model to predict which neighborhoods are food deserts. Its predictions echo the redlining maps of the 1930s, which it never saw.</p>
       </div></div>
 
       <div class="step" data-step="road"><div class="caption">
@@ -56,13 +56,14 @@
       <div class="step" data-step="predicted"><div class="caption">
         <p>These are the tracts it calls food deserts: <strong><span id="flag-count">…</span></strong> in all.</p>
         <p class="small">The USDA counts <span id="real-count">…</span>, or <span data-bind="food_desert_share">…</span> of tracts.</p>
+        <p>So it flags too many. Next question: who gets flagged by mistake?</p>
       </div></div>
       <div class="step" data-step="dive"><div class="caption">
         <p>Zoom in on one city: Birmingham, Alabama.</p>
       </div></div>
 
       <div class="step" data-step="holc"><div class="caption">
-        <h2>The model remembered something it was never shown</h2>
+        <h2>An old map shows up in the predictions</h2>
         <p>Between 1935 and 1940, the federal Home Owners’ Loan Corporation (HOLC) graded neighborhoods in more than 200 U.S. cities.</p>
       </div></div>
       <div class="step" data-step="gradeA"><div class="caption">
@@ -91,7 +92,7 @@
         <p class="towns"><button type="button" data-town="birmingham" aria-pressed="true">Birmingham</button><button type="button" data-town="louisville">Louisville</button><button type="button" data-town="nashville">Nashville</button><button type="button" data-town="baltimore">Baltimore</button></p>
       </div></div>
       <div class="step" data-step="nation"><div class="caption">
-        <p>Across every graded city, tracts graded C or D are <strong><span data-bind="holc.ratio">…</span>x</strong> more likely to be predicted food deserts than tracts graded A or B (<span data-bind="holc.cd_rate">…</span> vs <span data-bind="holc.ab_rate">…</span>). Held-out tracts alone: <span data-bind="holc.ratio_test">…</span>x. Actual food desert rates: <span data-bind="holc.label_ratio">…</span>x, so the model tracks a real gap.</p>
+        <p>Across every graded city, tracts graded C or D are <strong><span data-bind="holc.ratio">…</span>x</strong> more likely to be predicted food deserts than tracts graded A or B (<span data-bind="holc.cd_rate">…</span> vs <span data-bind="holc.ab_rate">…</span>). Actual food desert rates: <span data-bind="holc.label_ratio">…</span>x, so the model tracks a real gap.</p>
         <p class="small">Birmingham shows it more sharply than most. In some cities, Baltimore among them, the pattern reverses.</p>
       </div></div>
       <div class="step" data-step="alarms"><div class="caption">
@@ -100,7 +101,7 @@
       </div></div>
       <div class="step" data-step="missed"><div class="caption">
         <h3>Missed food deserts</h3>
-        <p>In tracts with the most Asian residents (top quartile, <span data-bind="fairness.asian_q4_min_pct">…</span>% or more), the model catches <span data-bind="fairness.recall_q4_asian">…</span> of real food deserts, against <span data-bind="fairness.recall_q1_asian">…</span> where Asian residents are fewest. False alarms there are rare (<span data-bind="fairness.fpr_q4_asian">…</span> against <span data-bind="fairness.fpr_q1_asian">…</span>), so the error runs the other way: real need goes unflagged. These tracts are <span data-bind="fairness.asian_q4_urban_share">…</span> urban and only <span data-bind="fairness.asian_q4_desert_rate">…</span> are food deserts, so treat this as a pattern to investigate; its cause is unproven. (Recall, top vs bottom quartile.)</p>
+        <p>In tracts with the most Asian residents, the model catches <span data-bind="fairness.recall_q4_asian">…</span> of real food deserts, against <span data-bind="fairness.recall_q1_asian">…</span> where Asian residents are fewest. The cause is unproven.</p>
       </div></div>
       <div class="step" data-step="flips"><div class="caption">
         <h3>Change race, change the answer</h3>
@@ -263,7 +264,7 @@
     <section class="plate" id="impact" aria-labelledby="impact-heading">
       <div class="wrap">
         <h2 id="impact-heading">What auditing changes</h2>
-        <p class="prose">An F1 of <span data-bind="metrics.random_forest.f1">…</span> looks fine in aggregate. The audit shows what that number hides: the errors cluster, and the communities that most need an accurate answer get the wrong one most often.</p>
+        <p class="prose">An F1 of <span data-bind="metrics.random_forest.f1">…</span> looks fine in aggregate. The audit shows what that number hides. The errors cluster by race: false alarms in the most Black tracts, missed food deserts in the most Asian ones.</p>
         <div class="grid grid-2">
           <div class="block without">
             <h3 class="label">Without auditing</h3>
@@ -313,7 +314,9 @@
           <p>Redlined areas became low-income areas, and low-income areas have poor food access. So the HOLC overlap might reflect income alone.</p>
           <p>The counterfactual test checks exactly that. For every held-out tract the model flags as a food desert, we set all five race and ethnicity shares to their held-out median and kept income, poverty rate and every other feature fixed. <strong><span data-bind="fairness.counterfactual_flip_rate">…</span> of those predictions flipped.</strong> If the pattern were only income geography, removing race shouldn't move individual predictions.</p>
           <p>Even if the pattern is income geography, that geography lines up with 90-year-old federal grading maps, and the explanation for that match is the redlining story.</p>
-          <p>The <span data-bind="holc.ratio">…</span>x gap counts any tract that touches a graded area, and it shrinks under a stricter rule: 1.27x when at least half of a tract's land was graded, and 1.10x at three quarters.</p>
+          <p>The <span data-bind="holc.ratio">…</span>x gap counts any tract that touches a graded area, and it shrinks under a stricter rule: 1.27x when at least half of a tract's land was graded, and 1.10x at three quarters. Held-out tracts alone: <span data-bind="holc.ratio_test">…</span>x.</p>
+          <h3>Missed food deserts</h3>
+          <p>“Most Asian residents” means the top quartile of tracts, <span data-bind="fairness.asian_q4_min_pct">…</span>% or more. These tracts are <span data-bind="fairness.asian_q4_urban_share">…</span> urban and only <span data-bind="fairness.asian_q4_desert_rate">…</span> are food deserts, so treat this as a pattern to investigate. False alarms there are rare (<span data-bind="fairness.fpr_q4_asian">…</span> against <span data-bind="fairness.fpr_q1_asian">…</span>), so the error runs the other way: real need goes unflagged.</p>
           <h3>What we can and can't claim</h3>
           <p>This is observational work; it doesn't establish causation. What it shows: the pattern holds across four tests, racial composition carries signal beyond income and poverty, and that is reason enough to audit before any deployment that affects food access. Responsible deployment calls for disclosing the disparity, whether or not the causal question is settled.</p>
         </details>
