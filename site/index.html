@@ -33,7 +33,32 @@
         <p>We trained a model to predict which neighborhoods are food deserts. It learned the map of 1930s redlining without ever seeing it.</p>
       </div></div>
 
-      <!-- country -->
+      <div class="step" data-step="road"><div class="caption">
+        <h2>What is a food desert?</h2>
+        <p>A census tract where residents have low income and low access to a grocery store: the nearest supermarket is more than 1 mile away in an urban area, or more than 10 miles in a rural one.</p>
+      </div></div>
+      <div class="step" data-step="health"><div class="caption">
+        <p>Food deserts are linked to higher rates of obesity, type 2 diabetes and cardiovascular disease. They cluster in communities that faced decades of disinvestment and discrimination.</p>
+      </div></div>
+      <div class="step" data-step="people"><div class="caption">
+        <p><strong>19 million</strong> Americans live in food deserts, about 1 in 16.</p>
+      </div></div>
+      <div class="step" data-step="guess"><div class="caption" id="guess">
+        <p>Here are two real neighborhoods. Which one does the model call a food desert?</p>
+        <p class="choices"><button type="button" data-pick="0">The left one</button> <button type="button" data-pick="1">The right one</button></p>
+        <div id="guess-answer" aria-live="polite"></div>
+      </div></div>
+      <div class="step" data-step="tracts"><div class="caption">
+        <p>Each dot is a census tract. The map shows <span data-bind="n_mapped">…</span> of the <span data-bind="n_tracts">…</span> tracts analyzed.</p>
+        <p>We trained a model to predict which tracts qualify, then audited it for racial bias four ways.</p>
+      </div></div>
+      <div class="step" data-step="predicted"><div class="caption">
+        <p>These are the tracts it calls food deserts: <strong><span id="flag-count">…</span></strong> in all.</p>
+        <p class="small">The USDA counts <span id="real-count">…</span>, or <span data-bind="food_desert_share">…</span> of tracts.</p>
+      </div></div>
+      <div class="step" data-step="dive"><div class="caption">
+        <p>Zoom in on one city: Birmingham, Alabama.</p>
+      </div></div>
 
       <div class="step" data-step="holc"><div class="caption">
         <h2>The model remembered something it was never shown</h2>
@@ -50,6 +75,7 @@
       </div></div>
       <div class="step" data-step="shaped"><div class="caption">
         <p>Those grades shaped where grocery stores opened, where roads went and which communities got public money.</p>
+        <p>The two neighborhoods you compared are both on this map. One was graded A. The other was graded D.</p>
       </div></div>
       <div class="step" data-step="unseen"><div class="caption">
         <p>Our model trained on <em>modern</em> data and never saw a single HOLC grade.</p>

@@ -1,12 +1,15 @@
 // The pinned stage: turns scroll position into pictures. Captions are ordinary page text.
-import { clock, ease, position, settled } from './timeline.js';
+import { clock, ease, position, seg, settled } from './timeline.js';
 import { paper } from './ink.js';
 import { createCity, tally } from './city.js';
+import { createCountry } from './country.js';
+import { answerText, createGuess } from './guess.js';
+import { createRoad } from './road.js';
 
-const json = async (file) => {
-  const res = await fetch(`data/story/${file}.json`);
-  if (!res.ok) throw new Error(`${file}.json HTTP ${res.status}`);
-  return res.json();
+const load = async (file) => {
+  const res = await fetch(`data/story/${file}`);
+  if (!res.ok) throw new Error(`${file} HTTP ${res.status}`);
+  return file.endsWith('.json') ? res.json() : res.arrayBuffer();
 };
 
 export async function startStory(root, summary) {
@@ -14,13 +17,16 @@ export async function startStory(root, summary) {
   const steps = [...root.querySelectorAll('.step')], captions = steps.map((s) => s.querySelector('.caption'));
   const at = clock(steps.map((s) => s.dataset.step));
   const calm = matchMedia('(prefers-reduced-motion: reduce)');
-  const [home] = await Promise.all([
-    json('birmingham'),
+  const [home, us, dots] = await Promise.all([
+    load('birmingham.json'), load('us.json'), load('dots.bin'),
     document.fonts.load("20px 'Goudy Bookletter 1911'"), document.fonts.load("20px 'Nanum Pen Script'"),
   ]);
-  const city = createCity(home);
+  const city = createCity(home), country = createCountry(us, dots), road = createRoad(), guess = createGuess(city, us.pair);
   root.querySelector('#count-line').textContent =
     `In ${home.city}, the model flags ${tally(home.tracts, 'CD', true)} of the ${tally(home.tracts, 'CD')} tracts graded C or D, and ${tally(home.tracts, 'AB', true)} of the ${tally(home.tracts, 'AB')} graded A or B.`;
+
+  root.querySelector('#flag-count').textContent = us.flagged.toLocaleString('en-US');
+  root.querySelector('#real-count').textContent = us.actual.toLocaleString('en-US');
 
   let view, sheet, cur = 0, running = false;
 
@@ -29,23 +35,36 @@ export async function startStory(root, summary) {
     const R = phone ? { x: 8, y: 36, w: W - 16, h: H * 0.56 } : { x: W * 0.38, y: 34, w: W * 0.58, h: H - 92 };
     view = { W, H, dpr, phone, R };
     canvas.width = Math.round(W * dpr); canvas.height = Math.round(H * dpr);
-    sheet = paper(view); city.layout(view);
+    sheet = paper(view); for (const scene of [city, country, road, guess]) scene.layout(view);
   }
+
+  // Lay fresh paper over the last scene, so the next one starts on a clean sheet.
+  function cover(a) { cx.globalAlpha = Math.min(1, a); cx.drawImage(sheet, 0, 0, view.W, view.H); }
 
   function render(p) {
     const t = at(p), { W, H, dpr } = view;
     cx.setTransform(dpr, 0, 0, dpr, 0, 0); cx.globalAlpha = 1; cx.drawImage(sheet, 0, 0, W, H);
     const nation = t('nation', 0.05, 0.5);
-    if (nation < 0.3) {
+    const dive = t('dive', 0.05, 0.75), asked = t('guess', 0, 0.4), opened = t('tracts', 0, 0.35);
+    if (asked < 1) road.draw(cx, { walk: t('road', 0.02, 1) * 0.94 + t('health', 0, 0.35) * 0.06, people: t('people', 0.02, 0.8) });
+    if (asked > 0) cover(asked / 0.4);
+    if (asked > 0 && opened < 1) guess.draw(cx, seg(asked, 0.2, 1));
+    if (opened > 0) cover(opened / 0.2);
+    cx.globalAlpha = 1;
+    if (opened <= 0) return;
+    if (dive <= 0) country.draw(cx, { open: opened, dots: t('tracts', 0.2, 0.7), only: t('predicted', 0.05, 0.4) });
+    else if (dive < 1) country.dive(cx, 'birmingham', dive, city.frame(), city.base());
+    else if (nation < 0.3) {
       cx.save(); cx.globalAlpha = 1;
       city.draw(cx, {
         sheet: 1, A: t('gradeA', 0.05, 0.6), B: t('gradeBC', 0.05, 0.4), C: t('gradeBC', 0.3, 0.65), D: t('gradeD', 0.05, 0.65),
         quiet: 1 - 0.5 * t('unseen', 0, 0.5) + 0.28 * t('overlay', 0, 0.3), stamp: t('overlay', 0.05, 0.6), fly: t('count', 0.02, 0.65),
       });
+      cx.globalAlpha = 1 - t('unseen', 0, 0.2); guess.pins(cx, t('shaped', 0.3, 0.75));
       cx.restore();
     }
     if (nation > 0) {
-      cx.globalAlpha = Math.min(1, nation / 0.3); cx.drawImage(sheet, 0, 0, W, H);
+      cover(nation / 0.3);
       city.drawNation(cx, summary.holc.rates, ease(nation)); cx.globalAlpha = 1;
     }
   }
@@ -59,9 +78,16 @@ export async function startStory(root, summary) {
     const goal = target();
     cur = calm.matches || Math.abs(goal - cur) < 0.0015 ? goal : cur + (goal - cur) * 0.16;
     render(cur);
-    if (cur !== goal) requestAnimationFrame(frame); else running = false;
+    if (cur !== goal || guess.settling()) requestAnimationFrame(frame); else running = false;
   }
   const wake = () => { if (!running) { running = true; requestAnimationFrame(frame); } };
+
+  const picks = [...root.querySelectorAll('[data-pick]')];
+  picks.forEach((b) => b.addEventListener('click', () => {
+    const i = Number(b.dataset.pick); guess.pick(i); wake(); setTimeout(wake, 950);
+    picks.forEach((o) => o.setAttribute('aria-pressed', String(o === b)));
+    root.querySelector('#guess-answer').replaceChildren(...answerText(us.pair, i).map((line) => Object.assign(document.createElement('p'), { textContent: line })));
+  }));
 
   layout(); cur = target(); render(cur); root.classList.add('drawn');
   addEventListener('scroll', wake, { passive: true });

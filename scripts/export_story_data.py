@@ -24,8 +24,8 @@ CITIES = {  # slug: (city, state, state code, counties)
     "nashville": ("Nashville", "TN", "47", ["47037"]),
     "baltimore": ("Baltimore", "MD", "24", ["24510", "24005"]),
 }
-# The opening guess: two Birmingham tracts whose values sit below every outlier cap.
-PAIR = [1073010805, 1073003500]
+# The opening guess: two Birmingham tracts with most of their land graded, one A and one D.
+PAIR = [1073010802, 1073003900]
 GRADES = list("ABCD")
 CITY_W = 10000  # city sheets are this many units wide
 US_W = 60000  # dot coordinates are stored as 16-bit integers
@@ -115,6 +115,7 @@ def export_country(zf, boxes) -> None:
 
     def put(mask, state_rows, crs, scale, left, top):
         rows = state_rows.to_crs(crs)
+        outlines = rows.geometry.simplify_coverage(3500 if scale == 1 else 9000)  # shared borders stay shared
         bx0, _, _, by1 = rows.total_bounds if scale != 1 else (x0, 0, 0, y1)
         f = k * scale
 
@@ -124,7 +125,7 @@ def export_country(zf, boxes) -> None:
         pts = dots[mask].to_crs(crs)
         xy[mask, 0] = (pts.x - bx0) * f + left
         xy[mask, 1] = (by1 - pts.y) * f + top
-        shapes.extend(r for g in rows.geometry for r in rings(g, place, 9000 if scale == 1 else 16000))
+        shapes.extend(r for g in outlines for r in rings(g, place, 0))
 
     put(~np.isin(fips, [2, 15]), states[~states.STATE.isin(["02", "15"])], 5070, 1, 0, 0)
     put(fips == 2, states[states.STATE == "02"].clip(box(-179.9, 50, -129, 72)), 3338, 0.34, US_W * 0.01, height * 0.79)
@@ -143,11 +144,13 @@ def export_country(zf, boxes) -> None:
         wide = (bx1 - bx0) * math.cos(math.radians((by0 + by1) / 2)) * 111320
         where[slug] = [round((mid.x - x0) * k, 1), round((y1 - mid.y) * k, 1), round(wide * k, 1)]
 
-    c = pd.read_csv(ROOT / "data/processed/modeling_data_clean.csv").set_index("CensusTract")
+    # Raw Atlas values: the modeling table caps outliers, and these numbers are shown to readers.
+    c = pd.read_csv(ROOT / "data/raw/FoodAccessResearchAtlasData2019.csv", index_col="CensusTract",
+                    usecols=["CensusTract", "MedianFamilyIncome", "TractHUNV", "OHU2010", "LILATracts_1And10"])
     g = graded_tracts().set_index("CensusTract")
     pair = [
         {"id": t, "grade": g.holc_grade[t], "flag": int(g.predicted_label[t]), "actual": int(c["LILATracts_1And10"][t]),
-         "income": float(c.MedianFamilyIncome[t]), "poverty": float(c.PovertyRate[t]), "nocar": round(float(c.pct_hunv10[t]), 1)}
+         "income": float(c.MedianFamilyIncome[t]), "nocar": round(100 * float(c.TractHUNV[t]) / float(c.OHU2010[t]), 1)}
         for t in PAIR
     ]
     us = {"w": US_W, "h": height, "n": len(dots), "flagged": int(sum(tr["pred"])), "actual": int(sum(tr["actual"])),
