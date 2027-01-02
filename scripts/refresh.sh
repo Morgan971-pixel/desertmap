@@ -50,6 +50,8 @@ for p in "${pids[@]}"; do wait "$p" || fail=1; done
 echo "stage 2"
 step check uv run python scripts/check_consistency.py && cat "$LOG/check.log"
 step export uv run python scripts/export_static_data.py
+# The story's city files need Census downloads, so they are not rebuilt here. If tests/test_story_data.py
+# or tests/js/story.test.js fails after a retrain, run scripts/export_story_data.py.
 step pytest uv run pytest -q
 step node_tests node --test tests/js/*.test.js
 if command -v tectonic >/dev/null; then

@@ -209,6 +209,7 @@ desertmap/
 │   ├── features.py             # feature list and race-share definitions
 │   ├── tract_shap.py
 │   ├── export_static_data.py
+│   ├── export_story_data.py    # city maps and dots for the scrolling story
 │   └── refresh.sh              # reruns the whole pipeline in order
 ├── tests/
 ├── docs/

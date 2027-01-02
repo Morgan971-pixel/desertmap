@@ -54,7 +54,7 @@ export async function startStory(root, summary) {
 
   function layout() {
     const W = root.clientWidth, screen = window.innerHeight, dpr = Math.min(window.devicePixelRatio || 1, 2), phone = W <= 820;
-    const H = phone ? canvas.parentNode.clientHeight : screen; // phones give the picture the top of the screen
+    const H = phone ? Math.max(260, canvas.parentNode.clientHeight) : screen; // phones give the picture the top of the screen
     const R = phone ? { x: 8, y: 36, w: W - 16, h: H - 50 } : { x: W * 0.38, y: 34, w: W * 0.58, h: H - 92 };
     view = { W, H, screen, dpr, phone, R }; settle();
     canvas.width = Math.round(W * dpr); canvas.height = Math.round(H * dpr);
